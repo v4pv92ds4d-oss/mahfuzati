@@ -8,7 +8,7 @@
 <meta name="description" content="موقع محفوظات شعرية عربية: فهرس بطاقات للقصائد المحفوظة مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة القصيدة بأبياتها وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1522);--ink:light-dark(#1d1a16,#ece6d8);--mut:light-dark(#6b6457,#a79f8e);--lap:#13294b;--gold:light-dark(#a87a1f,#d4a94a);--rule:light-dark(#e2d6b8,#2c3547);--row:light-dark(#fff,#141b2b)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1522);--ink:light-dark(#1d1a16,#ece6d8);--mut:light-dark(#6b6457,#a79f8e);--lap:#13294b;--gold:light-dark(#a87a1f,#d4a94a);--rule:light-dark(#e2d6b8,#2c3547);--row:light-dark(#fff,#141b2b);--xc:light-dark(#9a3412,#f0a27a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -42,6 +42,9 @@ a{color:inherit}
 .b[open] .mk{transform:rotate(180deg)}
 .b[open] summary{background:color-mix(in srgb,var(--gold) 10%,transparent)}
 .nomk{width:26px}
+.b.x summary{color:var(--xc);background:color-mix(in srgb,var(--xc) 7%,transparent)}
+.b.x .num{border-color:var(--xc);color:var(--xc);border-style:dashed}
+.legend{display:inline-block;color:var(--xc);border:1px dashed var(--xc);border-radius:4px;padding:0 6px;font-size:14px}
 .full{padding:6px 72px 14px 62px;font-size:16.5px;line-height:1.95}
 .full p{margin:0 0 6px}
 .full .src{font:600 14.5px "Noto Naskh Arabic",serif;color:var(--gold);border-bottom:1px solid var(--rule);margin:12px 0 6px;padding-bottom:2px}
@@ -77,7 +80,7 @@ a{color:inherit}
 </header>
 <main class="wrap">
 <div class="bar"><input id="q" type="search" placeholder="ابحث عن قصيدة أو شاعر" aria-label="بحث"><span class="count" id="count" data-unit="قصيدة"></span></div>
-<div class="cards"><a class="card" href="antara.html" data-item><h2>معلّقة عنترة بن شدّاد</h2><div class="who">عنترة بن شدّاد العبسي</div><div class="first">هل غادر الشعراء من متردم … أَمْ هَلْ عرفت الدارَ بَعْدَ تَوَهُم</div><div class="info">جاهلي · بحر الكامل · قافية الميم · ٨٢ بيتًا</div></a>
+<div class="cards"><a class="card" href="antara.html" data-item><h2>معلّقة عنترة بن شدّاد</h2><div class="who">عنترة بن شدّاد العبسي</div><div class="first">هل غادرَ الشُّعراءُ مِن مُّتردَّمِ؟ … أمْ هل عرفتَ الدَّارَ بَعْد توهُّمِ؟</div><div class="info">جاهلي · بحر الكامل · قافية الميم · ٧٧ بيتًا وزيادات ٥</div></a>
 <a class="card" href="abu-dhuayb.html" data-item><h2>عينية أبي ذؤيب الهذلي</h2><div class="who">أبو ذؤيب الهذلي</div><div class="first">أَمِنَ المَنونِ وَرَيبِها تَتَوَجَّعُ … وَالدَّهرُ لَيسَ بِمُعتِبٍ مَن يَجزَعُ</div><div class="info">مخضرم · بحر الكامل · قافية العين · ٦٩ بيتًا</div></a></div>
 </main>
 <script>

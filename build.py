@@ -11,7 +11,7 @@ ar = lambda n: str(n).translate(AR)
 esc = html.escape
 
 CSS = r"""
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1522);--ink:light-dark(#1d1a16,#ece6d8);--mut:light-dark(#6b6457,#a79f8e);--lap:#13294b;--gold:light-dark(#a87a1f,#d4a94a);--rule:light-dark(#e2d6b8,#2c3547);--row:light-dark(#fff,#141b2b)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1522);--ink:light-dark(#1d1a16,#ece6d8);--mut:light-dark(#6b6457,#a79f8e);--lap:#13294b;--gold:light-dark(#a87a1f,#d4a94a);--rule:light-dark(#e2d6b8,#2c3547);--row:light-dark(#fff,#141b2b);--xc:light-dark(#9a3412,#f0a27a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -45,6 +45,9 @@ a{color:inherit}
 .b[open] .mk{transform:rotate(180deg)}
 .b[open] summary{background:color-mix(in srgb,var(--gold) 10%,transparent)}
 .nomk{width:26px}
+.b.x summary{color:var(--xc);background:color-mix(in srgb,var(--xc) 7%,transparent)}
+.b.x .num{border-color:var(--xc);color:var(--xc);border-style:dashed}
+.legend{display:inline-block;color:var(--xc);border:1px dashed var(--xc);border-radius:4px;padding:0 6px;font-size:14px}
 .full{padding:6px 72px 14px 62px;font-size:16.5px;line-height:1.95}
 .full p{margin:0 0 6px}
 .full .src{font:600 14.5px "Noto Naskh Arabic",serif;color:var(--gold);border-bottom:1px solid var(--rule);margin:12px 0 6px;padding-bottom:2px}
@@ -116,8 +119,10 @@ def page(title, desc, header, main):
 """
 
 def meta_line(p):
+    nx = sum(1 for v in p["verses"] if v.get("extra"))
+    cnt = ar(len(p["verses"]) - nx) + " بيتًا" + (f" وزيادات {ar(nx)}" if nx else "")
     bits = [p.get("poet"), p.get("era"), ("بحر " + p["meter"]) if p.get("meter") else None,
-            ("قافية " + p["rhyme"]) if p.get("rhyme") else None, ar(len(p["verses"])) + " بيتًا"]
+            ("قافية " + p["rhyme"]) if p.get("rhyme") else None, cnt]
     return " · ".join(esc(b) for b in bits if b)
 
 def poem_page(p, site):
@@ -127,11 +132,19 @@ def poem_page(p, site):
               f'<p class="meta">{meta_line(p)}</p>\n'
               f'<div class="first"><span>{v0["s"]}</span><span>{v0["a"]}</span></div>')
     rows = []
+    n = 0
     for i, v in enumerate(p["verses"], 1):
         sh = v.get("sharh", "").strip()
+        if v.get("note"):
+            sh = f'<span class="tag z">{esc(v["note"])}</span>' + sh
+        if v.get("extra"):
+            label, cls = "ز", "b x"
+        else:
+            n += 1
+            label, cls = ar(v.get("un", n)), "b"
         mk = '<span class="mk" aria-label="الشرح">▾</span>' if sh else '<span class="nomk"></span>'
         body = f'<div class="full">{sh}</div>' if sh else ''
-        rows.append(f'<details class="b" id="b{i}" data-item><summary><span class="num">{ar(i)}</span>'
+        rows.append(f'<details class="{cls}" id="b{i}" data-item><summary><span class="num" title="{'زيادة ليست في نسختك' if v.get('extra') else ''}">{label}</span>'
                     f'<span class="s">{v["s"]}</span><span class="a">{v["a"]}</span>{mk}</summary>{body}</details>')
     intro = (f'<div class="intro"><b>{esc(p.get("intro_label","تقديم:"))}</b> {p["intro"]}</div>' if p.get("intro") else "")
     main = (f'{intro}\n<div class="bar">\n<input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">\n'
