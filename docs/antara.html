@@ -81,6 +81,29 @@ a{color:inherit}
 .cat{display:inline-block;font-size:13px;color:var(--mut);border:1px solid var(--rule);border-radius:4px;padding:0 6px;margin-inline-start:6px;vertical-align:middle}
 @media(max-width:700px){.desc .b summary{grid-template-columns:30px minmax(0,1fr) 26px}.v{grid-template-columns:30px minmax(0,1fr);gap:0 10px;padding:8px;font-size:19px}.v .s{grid-column:2;grid-row:1}.v .a{grid-column:2;grid-row:2}.v .num{grid-column:1;grid-row:1}}
 @media print{.bar,.mk{display:none}.head{background:none;color:#000}.head h1{color:#000}}
+
+#recite{border-color:var(--gold);color:var(--gold);font-weight:700}
+.rpanel{background:var(--row);border:1px solid var(--gold);border-radius:6px;padding:12px 14px;margin:0 0 12px;font-size:15.5px;line-height:1.8}
+.rpanel .rbtns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.rpanel button{font:600 14.5px "Noto Naskh Arabic",serif;padding:6px 12px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.rpanel button.pri{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
+.rpanel button:disabled{opacity:.45;cursor:default}
+.rstat{color:var(--mut)}.rstat b{color:var(--gold)}
+.rheard{font:400 17px/1.8 Amiri,serif;color:var(--mut);min-height:1.8em;border-top:1px dashed var(--rule);margin-top:6px;padding-top:4px}
+.rmsg{color:#b45309;font-weight:600}
+.rsum{border-top:1px solid var(--rule);margin-top:8px;padding-top:6px}
+.rsum ul{margin:4px 0;padding-inline-start:20px}
+body.reciting .mk,body.reciting .head .first{visibility:hidden}
+body.reciting .b .full{display:none}
+body.reciting .b summary{cursor:pointer}
+.w{border-radius:3px;transition:color .25s,background .25s}
+body.reciting .w{color:transparent;background:color-mix(in srgb,var(--gold) 16%,transparent)}
+body.reciting .w.ok{color:inherit;background:color-mix(in srgb,#16a34a 16%,transparent)}
+body.reciting .w.ok.old{background:none}
+body.reciting .w.miss{color:#b91c1c;background:none;text-decoration:underline wavy #b91c1c}
+body.reciting .w.hint{color:var(--ink);opacity:.6;background:none!important;text-decoration:underline dotted}
+body.reciting .b.cur summary{box-shadow:inset 0 0 0 2px var(--gold)}
+@media (prefers-reduced-motion:reduce){.w{transition:none}}
 </style>
 </head>
 <body>
@@ -98,8 +121,10 @@ a{color:inherit}
 <input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">
 <button id="openAll" type="button">افتح الشروح كلها</button>
 <button id="closeAll" type="button">اطوِ الشروح كلها</button>
+<button id="recite" type="button">🎙 تسميع</button>
 <span class="count" id="count" data-unit="بيتًا"></span>
 </div>
+<div class="rpanel" id="rpanel" hidden data-pages="https://v4pv92ds4d-oss.github.io/mahfuzati/antara.html"><div>اضغط «ابدأ الكلام» وسمّع من حفظك: تظهر كل كلمة تنطقها صحيحة في موضعها، وتظهر الكلمة التي تتجاوزها بالأحمر. للبدء من بيت آخر اضغط على البيت. يعمل في Chrome وEdge وSafari، ويحتاج إلى اتصال بالإنترنت وإذن الميكروفون.</div><div class="rbtns"><button type="button" class="rstart pri">🎙 ابدأ الكلام</button><button type="button" class="rhint">اكشف البيت الحالي</button><button type="button" class="rskip">تجاوز كلمة</button><button type="button" class="rend">أنهِ وأظهر الملخص</button><button type="button" class="rreset">ابدأ من الأول</button></div><div class="rstat"></div><div class="rmsg" role="status"></div><div class="rheard"></div><div class="rsum" hidden></div></div>
 <div class="poem">
 <details class="b" id="b1" data-item><summary><span class="num" title="">١</span><span class="s">هل غادرَ الشُّعراءُ مِن مُّتردَّمِ؟</span><span class="a">أمْ هل عرفتَ الدَّارَ بَعْد توهُّمِ؟</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><p>قوله : من متردم من قولهم : ردمت الشيء إذا أصلحته وقويت ما وهي منه . يقول : هل بقى الشعراء لأحد معنى إلا وقد سبقوا إليه ، وهذا كقولهم : هل ترك الأول للآخر شيئاً . وقوله : أم هل عرفت الدار ، أضرب عما كان فيه ثم استأنف السؤال عن معرفته بها بعد أن توهمها . والتوهم الانكار ، يقال : توهمت الشيء إذا أنكرته فتثبت منه وطلبت حقيقته ، وإنما يريد أنه مر بالديار وقد خلت من أهلها ، ودرست رسومها فلم يعرفها إلا بعد إنكاره لها وتثبته فيها .</p></div></details>
 <details class="b x" id="b2" data-item><summary><span class="num" title="زيادة ليست في نسختك">ز</span><span class="s">أعياك رسم الدَّارِ لم يتكلم</span><span class="a">حتى تكلم كالأصم الأعجم</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><p>وقوله : أعياك رسم الدار أى خفي رسم الدار عليك لدروسه فلم تستين به الدار إلا بعد إنكار وتثبت ، وضرب لذلك مثلاً بقوله : لم يتكلم حتى تكلم كالأصم الأعجم ، أي لا يبين لك أولاً ، أهي الدار التي عهدت ، أم لا حتى تبينها آخراً بعد جهد :</p></div></details>
@@ -200,6 +225,75 @@ const all=o=>rows.forEach(r=>{if(!r.hidden)r.open=o;});
 const oa=document.getElementById('openAll'),ca=document.getElementById('closeAll');
 if(oa){oa.addEventListener('click',()=>all(true));ca.addEventListener('click',()=>all(false));}
 if(location.hash){const d=document.querySelector(location.hash);if(d&&d.tagName==='DETAILS')d.open=true;}}
+</script>
+<script>
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const btn=document.getElementById('recite'),panel=document.getElementById('rpanel');
+const $=s=>panel.querySelector(s);
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const N=s=>s.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^ء-ي]/g,'');
+const verses=[...document.querySelectorAll('.poem details.b')];
+let W=[],built=false;
+function build(){if(built)return;built=true;
+ verses.forEach((d,vi)=>{const lab=d.querySelector('.num').textContent.trim();d.dataset.v=vi;
+  d.querySelectorAll('summary .s, summary .a').forEach(el=>{el.dataset.orig=el.innerHTML;
+   const parts=el.textContent.split(/(\s+)/);el.textContent='';
+   parts.forEach(t=>{if(!t.trim()){el.append(t);return;}const n=N(t);if(!n){el.append(t);return;}
+    const sp=document.createElement('span');sp.className='w';sp.textContent=t;sp.dataset.i=W.length;el.append(sp);
+    W.push({n,t,el:sp,v:vi,lab});});});});}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];
+ for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+const strip=x=>x.replace(/^(و|ف)(?=..)/,'').replace(/^ال(?=..)/,'');
+function sim(r,e){if(r===e)return true;if(strip(r)===strip(e))return true;
+ const L=Math.max(r.length,e.length);if(L<3)return false;const d=lev(r,e);return d<=(L>=7?2:1)||lev(strip(r),strip(e))<=(L>=6?1:0);}
+function tokens(t){const a=t.split(/\s+/).map(N).filter(Boolean),o=[];
+ for(let i=0;i<a.length;i++){if(a[i].length===1&&'وفبلك'.includes(a[i])&&a[i+1]){o.push(a[i]+a[i+1]);i++;}else o.push(a[i]);}return o;}
+const clone=s=>({p:s.p,m:new Map(s.m),x:s.x.slice()});
+function align(s,toks){for(const r of toks){if(s.p>=W.length){s.x.push(r);continue;}let hit=-1;
+  if(W[s.p+1]&&sim(r,W[s.p].n+W[s.p+1].n)){s.m.set(s.p,'ok');s.m.set(s.p+1,'ok');s.p+=2;continue;}
+  for(let k=0;k<=4&&s.p+k<W.length;k++){const e=W[s.p+k].n;if(sim(r,e)&&(k===0||r.length>=3||(k<=2&&r===e))){hit=k;break;}}
+  if(hit<0){if(s.p>0&&sim(r,W[s.p-1].n))continue;s.x.push(r);continue;}
+  for(let k=0;k<hit;k++)if(!s.m.has(s.p+k))s.m.set(s.p+k,'miss');
+  s.m.set(s.p+hit,'ok');s.p+=hit+1;}
+ return s;}
+let base={p:0,m:new Map(),x:[]},cur=clone(base),rec=null,active=false,hints=new Set(),heard='';
+function render(){W.forEach((w,i)=>{const m=cur.m.get(i);w.el.className='w'+(m?' '+m:'')+(m==='ok'&&i<cur.p-3?' old':'')+(!m&&hints.has(w.v)?' hint':'');});
+ verses.forEach(d=>d.classList.remove('cur'));const c=W[Math.min(cur.p,W.length-1)];if(c){const d=verses[c.v];d.classList.add('cur');
+  const r=d.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-60)d.scrollIntoView({block:'center',behavior:'smooth'});}
+ let ok=0,miss=0;cur.m.forEach(v=>v==='ok'?ok++:miss++);
+ $('.rstat').innerHTML='صحيح: <b>'+ar(ok)+'</b> · فائت: <b>'+ar(miss)+'</b> · من '+ar(W.length)+' كلمة'+(c?' · البيت الحالي: <b>'+c.lab+'</b>':'')+(active?' · <b>يستمع…</b>':'');
+ $('.rheard').textContent=heard?('سمعتُ: '+heard):'';}
+function msg(t){$('.rmsg').textContent=t||'';}
+function startRec(){if(!SR){msg('متصفحك لا يدعم التعرّف على الكلام. استعمل Chrome أو Edge أو Safari، مع اتصال بالإنترنت.');return;}
+ if(!rec){rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';heard=t.trim().split(/\s+/).slice(-12).join(' ');cur=align(clone(base),tokens(t));render();};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){active=false;
+    msg('لم يُسمح باستعمال الميكروفون. اسمح به من إعدادات المتصفح، وإن كنت تفتح الصفحة داخل Claude فافتحها من رابط GitHub Pages: '+panel.dataset.pages);}
+   else if(e.error==='network'){msg('التعرّف على الكلام يحتاج إلى اتصال بالإنترنت.');}
+   else if(e.error==='audio-capture'){active=false;msg('لم يُعثر على ميكروفون.');}
+   else if(e.error==='language-not-supported'){active=false;msg('المتصفح لا يدعم التعرّف على العربية.');}};
+  rec.onend=()=>{base=clone(cur);if(active){try{rec.start();}catch(_){}}else{setBtns();render();}};}
+ active=true;msg('');setBtns();try{rec.start();}catch(_){}render();}
+function stopRec(){active=false;if(rec)try{rec.stop();}catch(_){}setBtns();render();}
+function setBtns(){$('.rstart').textContent=active?'⏸ إيقاف مؤقت':'🎙 ابدأ الكلام';}
+function summary(){stopRec();const missBy={};cur.m.forEach((v,i)=>{if(v==='miss'){const w=W[i];(missBy[w.lab]=missBy[w.lab]||[]).push(w.t);}});
+ let ok=0;cur.m.forEach(v=>{if(v==='ok')ok++;});const last=W[Math.max(0,cur.p-1)];
+ let h='<b>ملخص التسميع</b><br>صحيح '+ar(ok)+' من '+ar(cur.p)+' كلمة سمّعتَها'+(last?'، وتوقّفتَ عند البيت '+last.lab:'')+'.';
+ const ks=Object.keys(missBy);h+=ks.length?'<br>الكلمات الفائتة أو المخالفة:<ul>'+ks.map(k=>'<li>البيت '+k+': '+missBy[k].join('، ')+'</li>').join('')+'</ul>':'<br>لا كلمات فائتة.';
+ const hv=[...hints].map(v=>verses[v].querySelector('.num').textContent.trim());if(hv.length)h+='الأبيات التي كشفتَها: '+hv.join('، ')+'.<br>';
+ if(cur.x.length)h+='كلمات سمعتُها ولم أطابقها بشيء ('+ar(cur.x.length)+'): '+cur.x.slice(0,25).join(' ')+(cur.x.length>25?' …':'')+'<br><span class="rstat">قد يكون بعضها خطأً في التعرّف الآلي لا في حفظك.</span>';
+ $('.rsum').innerHTML=h;$('.rsum').hidden=false;}
+function enter(){build();document.body.classList.add('reciting');verses.forEach(d=>d.open=false);panel.hidden=false;btn.textContent='✕ أنهِ وضع التسميع';
+ if(!SR)msg('متصفحك لا يدعم التعرّف على الكلام. استعمل Chrome أو Edge أو Safari، مع اتصال بالإنترنت.');render();panel.scrollIntoView({block:'nearest'});}
+function exit(){stopRec();document.body.classList.remove('reciting');panel.hidden=true;btn.textContent='🎙 تسميع';verses.forEach(d=>d.classList.remove('cur'));}
+btn.addEventListener('click',()=>document.body.classList.contains('reciting')?exit():enter());
+$('.rstart').addEventListener('click',()=>active?stopRec():startRec());
+$('.rhint').addEventListener('click',()=>{const c=W[Math.min(cur.p,W.length-1)];if(c){hints.add(c.v);render();}});
+$('.rskip').addEventListener('click',()=>{if(cur.p<W.length){cur.m.set(cur.p,'miss');cur.p++;base=clone(cur);if(active&&rec)rec.abort();render();}});
+$('.rend').addEventListener('click',summary);
+$('.rreset').addEventListener('click',()=>{base={p:0,m:new Map(),x:[]};cur=clone(base);hints.clear();heard='';$('.rsum').hidden=true;if(active&&rec)rec.abort();render();});
+verses.forEach((d,vi)=>d.querySelector('summary').addEventListener('click',e=>{if(!document.body.classList.contains('reciting'))return;e.preventDefault();
+ const i=W.findIndex(w=>w.v===vi);if(i<0)return;for(const k of [...cur.m.keys()])if(k>=i)cur.m.delete(k);cur.p=i;base=clone(cur);if(active&&rec)rec.abort();render();}));}
 </script>
 </body>
 </html>
