@@ -72,6 +72,16 @@ a{color:inherit}
  .num{grid-column:1;grid-row:1}.mk,.nomk{grid-column:3;grid-row:2}
  .full{padding:4px 12px 12px}
 }
+.sec{font:700 24px/1.4 Amiri,serif;color:var(--gold);margin:26px 0 8px}
+.prose{background:var(--row);border-top:3px double var(--gold);border-bottom:3px double var(--gold);padding:14px clamp(14px,3vw,30px);font:400 20px/2.05 Amiri,serif}
+.prose p{margin:0 0 10px}
+.desc .b summary{grid-template-columns:38px minmax(0,1fr) 30px}
+.desc .b .t{text-align:start}
+.full b{color:var(--gold);font-weight:600}
+.v{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr) 30px;gap:0 18px;align-items:center;padding:8px 14px;font:400 21px/1.9 Amiri,serif;border-bottom:1px solid var(--rule)}
+.v:last-child{border-bottom:0}.v .s{text-align:start}.v .a{text-align:end}
+.cat{display:inline-block;font-size:13px;color:var(--mut);border:1px solid var(--rule);border-radius:4px;padding:0 6px;margin-inline-start:6px;vertical-align:middle}
+@media(max-width:700px){.desc .b summary{grid-template-columns:30px minmax(0,1fr) 26px}.v{grid-template-columns:30px minmax(0,1fr);gap:0 10px;padding:8px;font-size:19px}.v .s{grid-column:2;grid-row:1}.v .a{grid-column:2;grid-row:2}.v .num{grid-column:1;grid-row:1}}
 @media print{.bar,.mk{display:none}.head{background:none;color:#000}.head h1{color:#000}}
 """
 
@@ -154,17 +164,53 @@ def poem_page(p, site):
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
     return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main)
 
+def story_page(p, site):
+    header = (f'<p class="crumb"><a href="index.html">← {esc(site["title"])}</a></p>\n'
+              f'<h1>{esc(p["title"])}</h1>\n<p>{p.get("subtitle","")}</p>\n'
+              f'<div class="first"><span>{esc(p.get("first",""))}</span></div>')
+    out = []
+    for sec in p["sections"]:
+        if sec.get("title"):
+            out.append(f'<h2 class="sec">{esc(sec["title"])}</h2>')
+        if sec["type"] == "text":
+            out.append('<div class="prose">' + "".join(f'<p>{esc(x)}</p>' for x in sec["paras"]) + '</div>')
+        elif sec["type"] == "desc":
+            rows = []
+            if sec.get("lead"):
+                rows.append(f'<div class="prose" style="border:0;padding-bottom:0"><p>{esc(sec["lead"])}</p></div>')
+            for i, it in enumerate(sec["items"], 1):
+                rows.append(f'<details class="b" id="d{i}" data-item><summary><span class="num">{ar(i)}</span>'
+                            f'<span class="t">{esc(it["t"])}</span><span class="mk" aria-label="الشرح">▾</span></summary>'
+                            f'<div class="full">{it["sharh"]}</div></details>')
+            out.append('<div class="poem desc">' + "\n".join(rows) + '</div>')
+        elif sec["type"] == "verses":
+            out.append('<div class="poem">' + "\n".join(
+                f'<div class="v"><span class="num">{ar(i)}</span><span class="s">{esc(v["s"])}</span><span class="a">{esc(v["a"])}</span><span></span></div>'
+                for i, v in enumerate(sec["verses"], 1)) + '</div>')
+    n = sum(len(x["items"]) for x in p["sections"] if x["type"] == "desc")
+    main = ('<div class="bar">\n<input id="q" type="search" placeholder="ابحث في جمل الوصف وشرحها" aria-label="بحث">\n'
+            '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n'
+            '<span class="count" id="count" data-unit="جمل"></span>\n</div>\n' + "\n".join(out)
+            + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main)
+
 def index_page(poems, site):
     header = f'<h1>{esc(site["title"])}</h1>\n<p>{esc(site["tagline"])}</p>'
     cards = []
     for p in poems:
+        if p.get("kind") == "story":
+            cards.append(f'<a class="card" href="{p["slug"]}.html" data-item><h2>{esc(p["title"])} <span class="cat">{esc(p.get("category",""))}</span></h2>'
+                         f'<div class="who">{esc(p.get("poet",""))}</div>'
+                         f'<div class="first">{esc(p.get("first",""))}</div>'
+                         f'<div class="info">قصة، ووصف في عشر جمل مشروحة، وأبيات الهاتف وجواب حسان</div></a>')
+            continue
         v0 = p["verses"][0]
         cards.append(f'<a class="card" href="{p["slug"]}.html" data-item><h2>{esc(p["title"])}</h2>'
                      f'<div class="who">{esc(p.get("poet",""))}</div>'
                      f'<div class="first">{v0["s"]} … {v0["a"]}</div>'
                      f'<div class="info">{meta_line({**p,"poet":None})}</div></a>')
-    main = ('<div class="bar"><input id="q" type="search" placeholder="ابحث عن قصيدة أو شاعر" aria-label="بحث">'
-            '<span class="count" id="count" data-unit="قصيدة"></span></div>\n'
+    main = ('<div class="bar"><input id="q" type="search" placeholder="ابحث عن قصيدة أو شاعر أو قصة" aria-label="بحث">'
+            '<span class="count" id="count" data-unit="صفحة"></span></div>\n'
             '<div class="cards">' + "\n".join(cards) + '</div>')
     return page(site["title"], "موقع محفوظات شعرية عربية: فهرس بطاقات للقصائد المحفوظة مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة القصيدة بأبياتها وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main)
 
@@ -176,7 +222,8 @@ def main():
         p = json.loads((ROOT / "data" / f"{slug}.json").read_text(encoding="utf-8"))
         assert p["slug"] == slug, slug
         poems.append(p)
-        (OUT / f"{slug}.html").write_text(poem_page(p, site), encoding="utf-8")
+        fn = story_page if p.get("kind") == "story" else poem_page
+        (OUT / f"{slug}.html").write_text(fn(p, site), encoding="utf-8")
     (OUT / "index.html").write_text(index_page(poems, site), encoding="utf-8")
     print("built", len(poems), "poems ->", OUT)
 
