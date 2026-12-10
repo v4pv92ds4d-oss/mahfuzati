@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""يبني موقع «محفوظاتي الشعرية» من site.json وملفات data/*.json إلى مجلد docs/.
+"""يبني موقع «محفوظاتي الأدبية» من site.json وملفات data/*.json إلى مجلد docs/.
 كل صفحة مستقلة بذاتها (CSS وJS داخلها)، فتعمل دون إنترنت ودون خادم.
 الاستعمال:  python3 build.py
 """
@@ -190,13 +190,17 @@ def story_page(p, site):
                             f'<div class="full">{it["sharh"]}</div></details>')
             out.append('<div class="poem desc">' + "\n".join(rows) + '</div>')
         elif sec["type"] == "verses":
-            out.append('<div class="poem">' + "\n".join(
-                f'<div class="v"><span class="num">{ar(i)}</span><span class="s">{esc(v["s"])}</span><span class="a">{esc(v["a"])}</span><span></span></div>'
-                for i, v in enumerate(sec["verses"], 1)) + '</div>')
-    n = sum(len(x["items"]) for x in p["sections"] if x["type"] == "desc")
-    main = ('<div class="bar">\n<input id="q" type="search" placeholder="ابحث في جمل الوصف وشرحها" aria-label="بحث">\n'
+            rows = []
+            for i, v in enumerate(sec["verses"], 1):
+                if v.get("sharh"):
+                    rows.append(f'<details class="b" data-item><summary><span class="num">{ar(i)}</span><span class="s">{esc(v["s"])}</span>'
+                                f'<span class="a">{esc(v["a"])}</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full">{v["sharh"]}</div></details>')
+                else:
+                    rows.append(f'<div class="v"><span class="num">{ar(i)}</span><span class="s">{esc(v["s"])}</span><span class="a">{esc(v["a"])}</span><span></span></div>')
+            out.append('<div class="poem">' + "\n".join(rows) + '</div>')
+    main = ('<div class="bar">\n<input id="q" type="search" placeholder="ابحث في النص والشرح" aria-label="بحث">\n'
             '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n'
-            '<span class="count" id="count" data-unit="جمل"></span>\n</div>\n' + "\n".join(out)
+            f'<span class="count" id="count" data-unit="{p.get("unit","جمل")}"></span>\n</div>\n' + "\n".join(out)
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
     return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main)
 
@@ -208,7 +212,7 @@ def index_page(poems, site):
             cards.append(f'<a class="card" href="{p["slug"]}.html" data-item><h2>{esc(p["title"])} <span class="cat">{esc(p.get("category",""))}</span></h2>'
                          f'<div class="who">{esc(p.get("poet",""))}</div>'
                          f'<div class="first">{esc(p.get("first",""))}</div>'
-                         f'<div class="info">قصة، ووصف في عشر جمل مشروحة، وأبيات الهاتف وجواب حسان</div></a>')
+                         f'<div class="info">{esc(p.get("info","قصة، ووصف في عشر جمل مشروحة، وأبيات الهاتف وجواب حسان"))}</div></a>')
             continue
         v0 = p["verses"][0]
         cards.append(f'<a class="card" href="{p["slug"]}.html" data-item><h2>{esc(p["title"])}</h2>'
@@ -218,7 +222,7 @@ def index_page(poems, site):
     main = ('<div class="bar"><input id="q" type="search" placeholder="ابحث عن قصيدة أو شاعر أو قصة" aria-label="بحث">'
             '<span class="count" id="count" data-unit="صفحة"></span></div>\n'
             '<div class="cards">' + "\n".join(cards) + '</div>')
-    return page(site["title"], "موقع محفوظات شعرية عربية: فهرس بطاقات للقصائد المحفوظة مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة القصيدة بأبياتها وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main)
+    return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات للقصائد والنصوص المحفوظة مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة القصيدة بأبياتها وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main)
 
 def main():
     site = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))

@@ -1,4 +1,4 @@
-# موقع «محفوظاتي الشعرية»
+# موقع «محفوظاتي الأدبية»
 
 - `site.json`: اسم الموقع ووصفه وترتيب القصائد (`poems`: قائمة slugs).
 - `data/<slug>.json`: قصيدة واحدة: slug, title, poet, era, meter, rhyme, subtitle, intro_label, intro, foot, verses[{s: الصدر, a: العجز, sharh: HTML الشرح أو ""}].
