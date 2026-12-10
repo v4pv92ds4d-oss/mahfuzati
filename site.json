@@ -1,5 +1,16 @@
 {
  "title": "محفوظاتي الشعرية",
  "tagline": "قصائد من الشعر العربي أحفظها أو أنوي حفظها، أبياتها متوالية وشرح كل بيت مطويّ تحته.",
- "poems": ["antara", "abu-dhuayb", "farazdaq", "kuthayyir", "umm-mabad"]
+ "poems": [
+  "antara",
+  "abu-dhuayb",
+  "farazdaq",
+  "kuthayyir",
+  "umm-mabad",
+  "jarir",
+  "jundi-san-francisco",
+  "mutammim",
+  "ibn-mutayr",
+  "maysun"
+ ]
 }

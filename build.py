@@ -73,6 +73,7 @@ a{color:inherit}
  .full{padding:4px 12px 12px}
 }
 .sec{font:700 24px/1.4 Amiri,serif;color:var(--gold);margin:26px 0 8px}
+.poem .sec{padding:4px 14px 0;margin:18px 0 4px}.poem .sub{padding:0 14px 8px;margin:0;color:var(--mut);font-size:15px;border-bottom:1px solid var(--rule)}
 .prose{background:var(--row);border-top:3px double var(--gold);border-bottom:3px double var(--gold);padding:14px clamp(14px,3vw,30px);font:400 20px/2.05 Amiri,serif}
 .prose p{margin:0 0 10px}
 .desc .b summary{grid-template-columns:38px minmax(0,1fr) 30px}
@@ -130,7 +131,8 @@ def page(title, desc, header, main):
 
 def meta_line(p):
     nx = sum(1 for v in p["verses"] if v.get("extra"))
-    cnt = ar(len(p["verses"]) - nx) + " بيتًا" + (f" وزيادات {ar(nx)}" if nx else "")
+    nh = sum(1 for v in p["verses"] if v.get("head"))
+    cnt = ar(len(p["verses"]) - nx - nh) + " بيتًا" + (f" وزيادات {ar(nx)}" if nx else "")
     bits = [p.get("poet"), p.get("era"), ("بحر " + p["meter"]) if p.get("meter") else None,
             ("قافية " + p["rhyme"]) if p.get("rhyme") else None, cnt]
     return " · ".join(esc(b) for b in bits if b)
@@ -144,6 +146,10 @@ def poem_page(p, site):
     rows = []
     n = 0
     for i, v in enumerate(p["verses"], 1):
+        if v.get("head"):
+            rows.append(f'<h2 class="sec">{esc(v["head"])}</h2>' + (f'<p class="sub">{v["sub"]}</p>' if v.get("sub") else ""))
+            n = 0
+            continue
         sh = v.get("sharh", "").strip()
         if v.get("note"):
             sh = f'<span class="tag z">{esc(v["note"])}</span>' + sh
