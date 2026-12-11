@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>محفوظاتي الأدبية</title>
-<meta name="claude:search" content="موقع محفوظات أدبية عربية: فهرس بطاقات للقصائد والنصوص المحفوظة مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة القصيدة بأبياتها وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.">
-<meta name="description" content="موقع محفوظات أدبية عربية: فهرس بطاقات للقصائد والنصوص المحفوظة مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة القصيدة بأبياتها وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.">
+<meta name="claude:search" content="موقع محفوظات أدبية عربية: فهرس بطاقات في قسمين، المحفوظ وما هو قيد الحفظ، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.">
+<meta name="description" content="موقع محفوظات أدبية عربية: فهرس بطاقات في قسمين، المحفوظ وما هو قيد الحفظ، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1522);--ink:light-dark(#1d1a16,#ece6d8);--mut:light-dark(#6b6457,#a79f8e);--lap:#13294b;--gold:light-dark(#a87a1f,#d4a94a);--rule:light-dark(#e2d6b8,#2c3547);--row:light-dark(#fff,#141b2b);--xc:light-dark(#9a3412,#f0a27a)}
@@ -81,6 +81,15 @@ a{color:inherit}
 .cat{display:inline-block;font-size:13px;color:var(--mut);border:1px solid var(--rule);border-radius:4px;padding:0 6px;margin-inline-start:6px;vertical-align:middle}
 @media(max-width:700px){.desc .b summary{grid-template-columns:30px minmax(0,1fr) 26px}.v{grid-template-columns:30px minmax(0,1fr);gap:0 10px;padding:8px;font-size:19px}.v .s{grid-column:2;grid-row:1}.v .a{grid-column:2;grid-row:2}.v .num{grid-column:1;grid-row:1}}
 @media print{.bar,.mk{display:none}.head{background:none;color:#000}.head h1{color:#000}}
+
+.cardw{position:relative}.cardw .card{height:100%}
+.mv{position:absolute;top:10px;left:10px;font:600 13px "Noto Naskh Arabic",serif;border:1px solid var(--rule);background:var(--bg);color:var(--mut);border-radius:4px;padding:2px 8px;cursor:pointer}
+.mv:hover{border-color:var(--gold);color:var(--gold)}
+.mv[data-moved]{border-color:var(--gold);color:var(--gold)}
+.snote{color:var(--gold);font-size:14px;margin-top:2px}
+.scount{font-size:16px;color:var(--mut);font-weight:400}
+.cards:empty::after{content:"لا شيء هنا بعد.";color:var(--mut)}
+.cardw h2{padding-left:118px}
 </style>
 </head>
 <body>
@@ -91,19 +100,19 @@ a{color:inherit}
 </header>
 <main class="wrap">
 <div class="bar"><input id="q" type="search" placeholder="ابحث عن قصيدة أو شاعر أو قصة" aria-label="بحث"><span class="count" id="count" data-unit="صفحة"></span></div>
-<div class="cards"><a class="card" href="antara.html" data-item><h2>معلّقة عنترة بن شدّاد</h2><div class="who">عنترة بن شدّاد العبسي</div><div class="first">هل غادرَ الشُّعراءُ مِن مُّتردَّمِ؟ … أمْ هل عرفتَ الدَّارَ بَعْد توهُّمِ؟</div><div class="info">جاهلي · بحر الكامل · قافية الميم · ٧٧ بيتًا وزيادات ٥</div></a>
-<a class="card" href="abu-dhuayb.html" data-item><h2>عينية أبي ذؤيب الهذلي</h2><div class="who">أبو ذؤيب الهذلي</div><div class="first">أَمِنَ المَنونِ وَرَيبِها تَتَوَجَّعُ … وَالدَّهرُ لَيسَ بِمُعتِبٍ مَن يَجزَعُ</div><div class="info">مخضرم · بحر الكامل · قافية العين · ٦٩ بيتًا</div></a>
-<a class="card" href="farazdaq.html" data-item><h2>عينية الفرزدق «منّا الذي اختير الرجال»</h2><div class="who">الفرزدق</div><div class="first">مِنّا الَّذي اختيرَ الرِّجالَ سَماحَةً … وَخَيرًا إِذا هَبَّ الرِّياحُ الزَّعازِعُ</div><div class="info">أموي · بحر الطويل · قافية العين · ٣٠ بيتًا</div></a>
-<a class="card" href="kuthayyir.html" data-item><h2>تائية كُثيّر عزّة</h2><div class="who">كُثيّر عزّة</div><div class="first">خَليلَيَّ هَذا رَبعُ عَزَّةَ فَاعقِلا … قَلوصَيكُما ثُمَّ ابكِيا حَيثُ حَلَّتِ</div><div class="info">أموي · بحر الطويل · قافية التاء · ٢٤ بيتًا</div></a>
-<a class="card" href="umm-mabad.html" data-item><h2>قصة أم معبد <span class="cat">نثر وشعر</span></h2><div class="who">خبر من أخبار الهجرة</div><div class="first">ظاهِرَ الوَضاءة، أبْلَجَ الوجه، حسنَ الخُلُق</div><div class="info">قصة، ووصف في عشر جمل مشروحة، وأبيات الهاتف وجواب حسان</div></a>
-<a class="card" href="jarir.html" data-item><h2>من عينية جرير «ذكرتُ وصالَ البيض»</h2><div class="who">جرير</div><div class="first">ذَكَرتُ وِصالَ البيضِ وَالشَّيبُ شائِعُ … وَدارُ الصِّبا مِن عَهدِهِنَّ بَلاقِعُ</div><div class="info">أموي · بحر الطويل · قافية العين · ١٥ بيتًا</div></a>
-<a class="card" href="jundi-san-francisco.html" data-item><h2>مؤتمر سان فرانسيسكو</h2><div class="who">علي الجندي</div><div class="first">تجمَّعتُمُ مِنْ كُلِّ جنسٍ وأُمَّةٍ … ولونٍ لِنشرِ السّلمِ، هلْ نُشرَ السلمُ؟!</div><div class="info">حديث · بحر الطويل · قافية الميم · ١٧ بيتًا</div></a>
-<a class="card" href="mutammim.html" data-item><h2>من عينية متمم بن نويرة في رثاء أخيه مالك</h2><div class="who">متمم بن نويرة اليربوعي</div><div class="first">لعمري وما دهري بتأبين هالك … ولا جَزِعٍ مما أصابَ فأَوجعا</div><div class="info">مخضرم · بحر الطويل · قافية العين · ١١ بيتًا</div></a>
-<a class="card" href="ibn-mutayr.html" data-item><h2>رثاء معن بن زائدة «ألِمّا على معنٍ»</h2><div class="who">الحسين بن مطير الأسدي</div><div class="first">ألِمَّا على مَعْنٍ وَقُولاَ لِقَبْرِهِ … سَقتْكَ الغَوادي مَرْبَعاً ثُمَّ مَرْبَعا</div><div class="info">مخضرم الدولتين · بحر الطويل · قافية العين · ٥ بيتًا</div></a>
-<a class="card" href="maysun.html" data-item><h2>أبيات ميسون بنت بحدل في الحنين إلى البادية</h2><div class="who">ميسون بنت بحدل الكلبية</div><div class="first">لَبَيْتٌ تخفِقُ الأرواحُ فيه … أحبُّ إليَّ من قصرٍ مُنيفِ</div><div class="info">أموي · بحر الوافر · قافية الفاء · ١٢ بيتًا</div></a>
-<a class="card" href="abu-tammam.html" data-item><h2>من بائية أبي تمام في فتح عمورية</h2><div class="who">أبو تمام حبيب بن أوس الطائي</div><div class="first">السَّيْفُ أَصْدَقُ أَنْبَاءً مِنَ الكُتُبِ … فِي حَدهِ الحَدُّ بَيْنَ الجِد واللَّعِبِ</div><div class="info">عباسي · بحر البسيط · قافية الباء · ٢٤ بيتًا</div></a>
-<a class="card" href="sawad.html" data-item><h2>خبر سواد بن قارب ورئيّه من الجن <span class="cat">خبر وشعر</span></h2><div class="who">سواد بن قارب الدوسي، ويقال السدوسي</div><div class="first">أتاني رئيّي بعد ليل وهجعة … ولم يك فيما قد بلوت بكاذب</div><div class="info">الخبر، ومقطوعات الرئيّ الثلاث، وأبيات سواد بين يدي النبي ﷺ</div></a>
-<a class="card" href="ibn-zaydun.html" data-item><h2>ضادية ابن زيدون «أثرتَ هِزَبر الشرى»</h2><div class="who">ابن زيدون</div><div class="first">أَثَرتَ هِزَبرَ الشَرى إِذ رَبَض … وَنَبَّهتَهُ إِذ هَدا فَاغتَمَض</div><div class="info">أندلسي · بحر المتقارب · قافية الضاد · ٤٠ بيتًا</div></a></div>
+<h2 class="sec">محفوظاتي <span class="scount" id="n-done"></span></h2><div class="cards" id="done"></div><h2 class="sec">قيد الحفظ أو في الخطة <span class="scount" id="n-learning"></span></h2><div class="cards" id="learning"></div><div id="pool" hidden><div class="cardw" data-item data-slug="antara" data-st="done"><a class="card" href="antara.html"><h2>معلّقة عنترة بن شدّاد</h2><div class="who">عنترة بن شدّاد العبسي</div><div class="first">هل غادرَ الشُّعراءُ مِن مُّتردَّمِ؟ … أمْ هل عرفتَ الدَّارَ بَعْد توهُّمِ؟</div><div class="info">جاهلي · بحر الكامل · قافية الميم · ٧٧ بيتًا وزيادات ٥</div></a><button type="button" class="mv" data-slug="antara" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="abu-dhuayb" data-st="done"><a class="card" href="abu-dhuayb.html"><h2>عينية أبي ذؤيب الهذلي</h2><div class="who">أبو ذؤيب الهذلي</div><div class="first">أَمِنَ المَنونِ وَرَيبِها تَتَوَجَّعُ … وَالدَّهرُ لَيسَ بِمُعتِبٍ مَن يَجزَعُ</div><div class="info">مخضرم · بحر الكامل · قافية العين · ٦٩ بيتًا</div></a><button type="button" class="mv" data-slug="abu-dhuayb" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="farazdaq" data-st="learning"><a class="card" href="farazdaq.html"><h2>عينية الفرزدق «منّا الذي اختير الرجال»</h2><div class="who">الفرزدق</div><div class="first">مِنّا الَّذي اختيرَ الرِّجالَ سَماحَةً … وَخَيرًا إِذا هَبَّ الرِّياحُ الزَّعازِعُ</div><div class="info">أموي · بحر الطويل · قافية العين · ٣٠ بيتًا</div><div class="snote">المحفوظ منها ١–١٥</div></a><button type="button" class="mv" data-slug="farazdaq" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="kuthayyir" data-st="done"><a class="card" href="kuthayyir.html"><h2>تائية كُثيّر عزّة</h2><div class="who">كُثيّر عزّة</div><div class="first">خَليلَيَّ هَذا رَبعُ عَزَّةَ فَاعقِلا … قَلوصَيكُما ثُمَّ ابكِيا حَيثُ حَلَّتِ</div><div class="info">أموي · بحر الطويل · قافية التاء · ٢٤ بيتًا</div></a><button type="button" class="mv" data-slug="kuthayyir" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="umm-mabad" data-st="done"><a class="card" href="umm-mabad.html"><h2>قصة أم معبد <span class="cat">نثر وشعر</span></h2><div class="who">خبر من أخبار الهجرة</div><div class="first">ظاهِرَ الوَضاءة، أبْلَجَ الوجه، حسنَ الخُلُق</div><div class="info">قصة، ووصف في عشر جمل مشروحة، وأبيات الهاتف وجواب حسان</div></a><button type="button" class="mv" data-slug="umm-mabad" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="jarir" data-st="learning"><a class="card" href="jarir.html"><h2>من عينية جرير «ذكرتُ وصالَ البيض»</h2><div class="who">جرير</div><div class="first">ذَكَرتُ وِصالَ البيضِ وَالشَّيبُ شائِعُ … وَدارُ الصِّبا مِن عَهدِهِنَّ بَلاقِعُ</div><div class="info">أموي · بحر الطويل · قافية العين · ١٥ بيتًا</div></a><button type="button" class="mv" data-slug="jarir" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="jundi-san-francisco" data-st="done"><a class="card" href="jundi-san-francisco.html"><h2>مؤتمر سان فرانسيسكو</h2><div class="who">علي الجندي</div><div class="first">تجمَّعتُمُ مِنْ كُلِّ جنسٍ وأُمَّةٍ … ولونٍ لِنشرِ السّلمِ، هلْ نُشرَ السلمُ؟!</div><div class="info">حديث · بحر الطويل · قافية الميم · ١٧ بيتًا</div></a><button type="button" class="mv" data-slug="jundi-san-francisco" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="mutammim" data-st="learning"><a class="card" href="mutammim.html"><h2>من عينية متمم بن نويرة في رثاء أخيه مالك</h2><div class="who">متمم بن نويرة اليربوعي</div><div class="first">لعمري وما دهري بتأبين هالك … ولا جَزِعٍ مما أصابَ فأَوجعا</div><div class="info">مخضرم · بحر الطويل · قافية العين · ١١ بيتًا</div></a><button type="button" class="mv" data-slug="mutammim" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="ibn-mutayr" data-st="learning"><a class="card" href="ibn-mutayr.html"><h2>رثاء معن بن زائدة «ألِمّا على معنٍ»</h2><div class="who">الحسين بن مطير الأسدي</div><div class="first">ألِمَّا على مَعْنٍ وَقُولاَ لِقَبْرِهِ … سَقتْكَ الغَوادي مَرْبَعاً ثُمَّ مَرْبَعا</div><div class="info">مخضرم الدولتين · بحر الطويل · قافية العين · ٥ بيتًا</div></a><button type="button" class="mv" data-slug="ibn-mutayr" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="maysun" data-st="learning"><a class="card" href="maysun.html"><h2>أبيات ميسون بنت بحدل في الحنين إلى البادية</h2><div class="who">ميسون بنت بحدل الكلبية</div><div class="first">لَبَيْتٌ تخفِقُ الأرواحُ فيه … أحبُّ إليَّ من قصرٍ مُنيفِ</div><div class="info">أموي · بحر الوافر · قافية الفاء · ١٢ بيتًا</div></a><button type="button" class="mv" data-slug="maysun" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="abu-tammam" data-st="learning"><a class="card" href="abu-tammam.html"><h2>من بائية أبي تمام في فتح عمورية</h2><div class="who">أبو تمام حبيب بن أوس الطائي</div><div class="first">السَّيْفُ أَصْدَقُ أَنْبَاءً مِنَ الكُتُبِ … فِي حَدهِ الحَدُّ بَيْنَ الجِد واللَّعِبِ</div><div class="info">عباسي · بحر البسيط · قافية الباء · ٢٤ بيتًا</div></a><button type="button" class="mv" data-slug="abu-tammam" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="sawad" data-st="learning"><a class="card" href="sawad.html"><h2>خبر سواد بن قارب ورئيّه من الجن <span class="cat">خبر وشعر</span></h2><div class="who">سواد بن قارب الدوسي، ويقال السدوسي</div><div class="first">أتاني رئيّي بعد ليل وهجعة … ولم يك فيما قد بلوت بكاذب</div><div class="info">الخبر، ومقطوعات الرئيّ الثلاث، وأبيات سواد بين يدي النبي ﷺ</div></a><button type="button" class="mv" data-slug="sawad" aria-label="نقل إلى القسم الآخر"></button></div>
+<div class="cardw" data-item data-slug="ibn-zaydun" data-st="done"><a class="card" href="ibn-zaydun.html"><h2>ضادية ابن زيدون «أثرتَ هِزَبر الشرى»</h2><div class="who">ابن زيدون</div><div class="first">أَثَرتَ هِزَبرَ الشَرى إِذ رَبَض … وَنَبَّهتَهُ إِذ هَدا فَاغتَمَض</div><div class="info">أندلسي · بحر المتقارب · قافية الضاد · ٤٠ بيتًا</div></a><button type="button" class="mv" data-slug="ibn-zaydun" aria-label="نقل إلى القسم الآخر"></button></div></div><p class="foot">لنقل نص من قسم إلى آخر اضغط زرّ ⇄ في زاوية بطاقته، فيُحفظ النقل في هذا المتصفح. ولتثبيت النقل لكل من يفتح الموقع قل لي في المحادثة: «انقل كذا إلى المحفوظات».</p>
 </main>
 <script>
 {const TASH=/[ً-ْٰـ]/g;
@@ -120,6 +129,16 @@ const oa=document.getElementById('openAll'),ca=document.getElementById('closeAll
 if(oa){oa.addEventListener('click',()=>all(true));ca.addEventListener('click',()=>all(false));}
 if(location.hash){const d=document.querySelector(location.hash);if(d&&d.tagName==='DETAILS')d.open=true;}}
 </script>
-
+<script>
+{const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);const K='mahfuzati-status';
+let ov={};try{ov=JSON.parse(localStorage.getItem(K)||'{}');}catch(_){}
+const ws=[...document.querySelectorAll('.cardw')];
+function place(){ws.forEach(w=>{const def=w.dataset.st,st=ov[w.dataset.slug]||def;document.getElementById(st==='done'?'done':'learning').append(w);
+  const b=w.querySelector('.mv');b.textContent=st==='done'?'⇄ إلى قيد الحفظ':'⇄ إلى المحفوظات';if(st!==def)b.dataset.moved='';else delete b.dataset.moved;});
+ ['done','learning'].forEach(id=>{document.getElementById('n-'+id).textContent='('+ar(document.getElementById(id).children.length)+')';});}
+ws.forEach(w=>w.querySelector('.mv').addEventListener('click',()=>{const def=w.dataset.st,cur=ov[w.dataset.slug]||def,nx=cur==='done'?'learning':'done';
+ if(nx===def)delete ov[w.dataset.slug];else ov[w.dataset.slug]=nx;try{localStorage.setItem(K,JSON.stringify(ov));}catch(_){}place();}));
+place();}
+</script>
 </body>
 </html>

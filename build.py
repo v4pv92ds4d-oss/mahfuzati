@@ -311,23 +311,53 @@ def story_page(p, site):
 
 def index_page(poems, site):
     header = f'<h1>{esc(site["title"])}</h1>\n<p>{esc(site["tagline"])}</p>'
-    cards = []
-    for p in poems:
+    def card(p):
+        st = p.get("status", "learning")
+        note = f'<div class="snote">{esc(p["status_note"])}</div>' if p.get("status_note") else ""
+        mv = (f'<button type="button" class="mv" data-slug="{p["slug"]}" aria-label="نقل إلى القسم الآخر"></button>')
         if p.get("kind") == "story":
-            cards.append(f'<a class="card" href="{p["slug"]}.html" data-item><h2>{esc(p["title"])} <span class="cat">{esc(p.get("category",""))}</span></h2>'
-                         f'<div class="who">{esc(p.get("poet",""))}</div>'
-                         f'<div class="first">{esc(p.get("first",""))}</div>'
-                         f'<div class="info">{esc(p.get("info","قصة، ووصف في عشر جمل مشروحة، وأبيات الهاتف وجواب حسان"))}</div></a>')
-            continue
-        v0 = p["verses"][0]
-        cards.append(f'<a class="card" href="{p["slug"]}.html" data-item><h2>{esc(p["title"])}</h2>'
-                     f'<div class="who">{esc(p.get("poet",""))}</div>'
-                     f'<div class="first">{v0["s"]} … {v0["a"]}</div>'
-                     f'<div class="info">{meta_line({**p,"poet":None})}</div></a>')
+            body = (f'<h2>{esc(p["title"])} <span class="cat">{esc(p.get("category",""))}</span></h2>'
+                    f'<div class="who">{esc(p.get("poet",""))}</div>'
+                    f'<div class="first">{esc(p.get("first",""))}</div>'
+                    f'<div class="info">{esc(p.get("info","قصة، ووصف في عشر جمل مشروحة، وأبيات الهاتف وجواب حسان"))}</div>')
+        else:
+            v0 = p["verses"][0]
+            body = (f'<h2>{esc(p["title"])}</h2><div class="who">{esc(p.get("poet",""))}</div>'
+                    f'<div class="first">{v0["s"]} … {v0["a"]}</div>'
+                    f'<div class="info">{meta_line({**p,"poet":None})}</div>')
+        return (f'<div class="cardw" data-item data-slug="{p["slug"]}" data-st="{st}"><a class="card" href="{p["slug"]}.html">{body}{note}</a>{mv}</div>')
+    cards = "\n".join(card(p) for p in poems)
     main = ('<div class="bar"><input id="q" type="search" placeholder="ابحث عن قصيدة أو شاعر أو قصة" aria-label="بحث">'
             '<span class="count" id="count" data-unit="صفحة"></span></div>\n'
-            '<div class="cards">' + "\n".join(cards) + '</div>')
-    return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات للقصائد والنصوص المحفوظة مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة القصيدة بأبياتها وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main)
+            '<h2 class="sec">محفوظاتي <span class="scount" id="n-done"></span></h2><div class="cards" id="done"></div>'
+            '<h2 class="sec">قيد الحفظ أو في الخطة <span class="scount" id="n-learning"></span></h2><div class="cards" id="learning"></div>'
+            '<div id="pool" hidden>' + cards + '</div>'
+            '<p class="foot">لنقل نص من قسم إلى آخر اضغط زرّ ⇄ في زاوية بطاقته، فيُحفظ النقل في هذا المتصفح. '
+            'ولتثبيت النقل لكل من يفتح الموقع قل لي في المحادثة: «انقل كذا إلى المحفوظات».</p>')
+    return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات في قسمين، المحفوظ وما هو قيد الحفظ، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main, INDEX_JS, INDEX_CSS)
+
+INDEX_CSS = r"""
+.cardw{position:relative}.cardw .card{height:100%}
+.mv{position:absolute;top:10px;left:10px;font:600 13px "Noto Naskh Arabic",serif;border:1px solid var(--rule);background:var(--bg);color:var(--mut);border-radius:4px;padding:2px 8px;cursor:pointer}
+.mv:hover{border-color:var(--gold);color:var(--gold)}
+.mv[data-moved]{border-color:var(--gold);color:var(--gold)}
+.snote{color:var(--gold);font-size:14px;margin-top:2px}
+.scount{font-size:16px;color:var(--mut);font-weight:400}
+.cards:empty::after{content:"لا شيء هنا بعد.";color:var(--mut)}
+.cardw h2{padding-left:118px}
+"""
+
+INDEX_JS = r"""<script>
+{const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);const K='mahfuzati-status';
+let ov={};try{ov=JSON.parse(localStorage.getItem(K)||'{}');}catch(_){}
+const ws=[...document.querySelectorAll('.cardw')];
+function place(){ws.forEach(w=>{const def=w.dataset.st,st=ov[w.dataset.slug]||def;document.getElementById(st==='done'?'done':'learning').append(w);
+  const b=w.querySelector('.mv');b.textContent=st==='done'?'⇄ إلى قيد الحفظ':'⇄ إلى المحفوظات';if(st!==def)b.dataset.moved='';else delete b.dataset.moved;});
+ ['done','learning'].forEach(id=>{document.getElementById('n-'+id).textContent='('+ar(document.getElementById(id).children.length)+')';});}
+ws.forEach(w=>w.querySelector('.mv').addEventListener('click',()=>{const def=w.dataset.st,cur=ov[w.dataset.slug]||def,nx=cur==='done'?'learning':'done';
+ if(nx===def)delete ov[w.dataset.slug];else ov[w.dataset.slug]=nx;try{localStorage.setItem(K,JSON.stringify(ov));}catch(_){}place();}));
+place();}
+</script>"""
 
 def main():
     site = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
