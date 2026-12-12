@@ -10,7 +10,8 @@ AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 ar = lambda n: str(n).translate(AR)
 esc = html.escape
 
-CSS = r"""
+CSS = r""".poem .red,.first .red{color:#b3261e}
+
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1522);--ink:light-dark(#1d1a16,#ece6d8);--mut:light-dark(#6b6457,#a79f8e);--lap:#13294b;--gold:light-dark(#a87a1f,#d4a94a);--rule:light-dark(#e2d6b8,#2c3547);--row:light-dark(#fff,#141b2b);--xc:light-dark(#9a3412,#f0a27a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
