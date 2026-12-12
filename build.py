@@ -263,7 +263,7 @@ def poem_page(p, site):
             label, cls = ar(v.get("un", n)), "b"
         mk = '<span class="mk" aria-label="الشرح">▾</span>' if sh else '<span class="nomk"></span>'
         body = f'<div class="full">{sh}</div>' if sh else ''
-        rows.append(f'<details class="{cls}" id="b{i}" data-item><summary><span class="num" title="{'زيادة ليست في نسختك' if v.get('extra') else ''}">{label}</span>'
+        rows.append(f'<details class="{cls}" id="b{i}" data-item><summary><span class="num" title="{p.get('extra_title','زيادة ليست في نسختك') if v.get('extra') else ''}">{label}</span>'
                     f'<span class="s">{v["s"]}</span><span class="a">{v["a"]}</span>{mk}</summary>{body}</details>')
     intro = (f'<div class="intro"><b>{esc(p.get("intro_label","تقديم:"))}</b> {p["intro"]}</div>' if p.get("intro") else "")
     main = (f'{intro}\n<div class="bar">\n<input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">\n'
