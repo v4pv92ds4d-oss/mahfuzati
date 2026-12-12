@@ -242,7 +242,7 @@ def meta_line(p):
 
 def poem_page(p, site):
     v0 = p["verses"][0]
-    header = (f'<p class="crumb"><a href="index.html">← {esc(site["title"])}</a></p>\n'
+    header = (f'<p class="crumb"><a href="index.html#{p.get("status","learning")}">← {esc(site["title"])}</a></p>\n'
               f'<h1>{esc(p["title"])}</h1>\n<p>{p.get("subtitle","")}</p>\n'
               f'<p class="meta">{meta_line(p)}</p>\n'
               f'<div class="first"><span>{v0["s"]}</span><span>{v0["a"]}</span></div>')
@@ -276,7 +276,7 @@ def poem_page(p, site):
     return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS, RECITE_CSS)
 
 def story_page(p, site):
-    header = (f'<p class="crumb"><a href="index.html">← {esc(site["title"])}</a></p>\n'
+    header = (f'<p class="crumb"><a href="index.html#{p.get("status","learning")}">← {esc(site["title"])}</a></p>\n'
               f'<h1>{esc(p["title"])}</h1>\n<p>{p.get("subtitle","")}</p>\n'
               f'<div class="first"><span>{esc(p.get("first",""))}</span></div>')
     out = []
@@ -325,15 +325,22 @@ def index_page(poems, site):
             body = (f'<h2>{esc(p["title"])}</h2><div class="who">{esc(p.get("poet",""))}</div>'
                     f'<div class="first">{v0["s"]} … {v0["a"]}</div>'
                     f'<div class="info">{meta_line({**p,"poet":None})}</div>')
-        return (f'<div class="cardw" data-item data-slug="{p["slug"]}" data-st="{st}"><a class="card" href="{p["slug"]}.html">{body}{note}</a>{mv}</div>')
+        return (f'<div class="cardw" data-slug="{p["slug"]}" data-st="{st}"><a class="card" href="{p["slug"]}.html">{body}{note}</a>{mv}</div>')
     cards = "\n".join(card(p) for p in poems)
-    main = ('<div class="bar"><input id="q" type="search" placeholder="ابحث عن قصيدة أو شاعر أو قصة" aria-label="بحث">'
+    main = ('<nav class="choose" id="choose">'
+            '<a class="door" href="#done"><span class="dt">المحفوظات</span><span class="dn" id="c-done"></span><span class="dd">ما أتممتُ حفظه</span></a>'
+            '<a class="door" href="#learning"><span class="dt">قيد الحفظ</span><span class="dn" id="c-learning"></span><span class="dd">ما أحفظه الآن أو في الخطة</span></a>'
+            '</nav>\n'
+            '<div class="view" id="view" hidden>'
+            '<div class="tabs"><a href="#" class="back">← الصفحة الرئيسة</a>'
+            '<a href="#done" class="tab" data-t="done">المحفوظات <span id="n-done"></span></a>'
+            '<a href="#learning" class="tab" data-t="learning">قيد الحفظ <span id="n-learning"></span></a></div>'
+            '<div class="bar"><input id="q" type="search" placeholder="ابحث عن قصيدة أو شاعر أو قصة" aria-label="بحث">'
             '<span class="count" id="count" data-unit="صفحة"></span></div>\n'
-            '<h2 class="sec">محفوظاتي <span class="scount" id="n-done"></span></h2><div class="cards" id="done"></div>'
-            '<h2 class="sec">قيد الحفظ أو في الخطة <span class="scount" id="n-learning"></span></h2><div class="cards" id="learning"></div>'
-            '<div id="pool" hidden>' + cards + '</div>'
+            '<div class="cards" id="done"></div><div class="cards" id="learning"></div>'
             '<p class="foot">لنقل نص من قسم إلى آخر اضغط زرّ ⇄ في زاوية بطاقته، فيُحفظ النقل في هذا المتصفح. '
-            'ولتثبيت النقل لكل من يفتح الموقع قل لي في المحادثة: «انقل كذا إلى المحفوظات».</p>')
+            'ولتثبيت النقل لكل من يفتح الموقع قل لي في المحادثة: «انقل كذا إلى المحفوظات».</p></div>'
+            '<div id="pool" hidden>' + cards + '</div>')
     return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات في قسمين، المحفوظ وما هو قيد الحفظ، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main, INDEX_JS, INDEX_CSS)
 
 INDEX_CSS = r"""
@@ -345,18 +352,41 @@ INDEX_CSS = r"""
 .scount{font-size:16px;color:var(--mut);font-weight:400}
 .cards:empty::after{content:"لا شيء هنا بعد.";color:var(--mut)}
 .cardw h2{padding-left:118px}
+.choose{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin:30px 0 50px}
+.door{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;background:var(--row);border:1px solid var(--rule);border-top:4px double var(--gold);border-bottom:4px double var(--gold);border-radius:6px;padding:38px 20px}
+.door:hover,.door:focus-visible{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 7%,var(--row))}
+.door .dt{font:700 38px/1.3 Amiri,serif;color:var(--gold)}
+.door .dn{font:700 22px Amiri,serif;color:var(--ink)}
+.door .dd{color:var(--mut);font-size:15.5px}
+.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 14px}
+.tabs a{text-decoration:none;font:600 16px "Noto Naskh Arabic",serif;padding:6px 14px;border-radius:4px;border:1px solid var(--rule);color:var(--ink)}
+.tabs a.on{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
+.tabs .back{border:0;color:var(--gold);padding-inline:0;margin-inline-end:auto}
 """
 
 INDEX_JS = r"""<script>
 {const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);const K='mahfuzati-status';
 let ov={};try{ov=JSON.parse(localStorage.getItem(K)||'{}');}catch(_){}
 const ws=[...document.querySelectorAll('.cardw')];
+const choose=document.getElementById('choose'),view=document.getElementById('view');
+const q=document.getElementById('q'),count=document.getElementById('count');
 function place(){ws.forEach(w=>{const def=w.dataset.st,st=ov[w.dataset.slug]||def;document.getElementById(st==='done'?'done':'learning').append(w);
   const b=w.querySelector('.mv');b.textContent=st==='done'?'⇄ إلى قيد الحفظ':'⇄ إلى المحفوظات';if(st!==def)b.dataset.moved='';else delete b.dataset.moved;});
- ['done','learning'].forEach(id=>{document.getElementById('n-'+id).textContent='('+ar(document.getElementById(id).children.length)+')';});}
-ws.forEach(w=>w.querySelector('.mv').addEventListener('click',()=>{const def=w.dataset.st,cur=ov[w.dataset.slug]||def,nx=cur==='done'?'learning':'done';
+ ['done','learning'].forEach(id=>{const n=ar(document.getElementById(id).children.length);document.getElementById('n-'+id).textContent='('+n+')';document.getElementById('c-'+id).textContent=n+' نصًّا';});
+ filter();}
+function cur(){const h=location.hash.slice(1);return h==='done'||h==='learning'?h:null;}
+const N=s=>s.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+function filter(){const c=cur();if(!c)return;const box=document.getElementById(c),t=N(q.value.trim());let n=0,all=box.children.length;
+ [...box.children].forEach(w=>{const ok=!t||N(w.textContent).includes(t);w.hidden=!ok;if(ok)n++;});
+ count.textContent=n===all?ar(all)+' صفحة':ar(n)+' من '+ar(all);}
+function route(){const c=cur();choose.hidden=!!c;view.hidden=!c;
+ ['done','learning'].forEach(id=>{document.getElementById(id).hidden=id!==c;});
+ document.querySelectorAll('.tab').forEach(a=>a.classList.toggle('on',a.dataset.t===c));
+ if(c){q.value='';filter();}window.scrollTo(0,0);}
+q.addEventListener('input',filter);
+ws.forEach(w=>w.querySelector('.mv').addEventListener('click',()=>{const def=w.dataset.st,c=ov[w.dataset.slug]||def,nx=c==='done'?'learning':'done';
  if(nx===def)delete ov[w.dataset.slug];else ov[w.dataset.slug]=nx;try{localStorage.setItem(K,JSON.stringify(ov));}catch(_){}place();}));
-place();}
+addEventListener('hashchange',route);place();route();}
 </script>"""
 
 def main():
