@@ -13,3 +13,8 @@
 - الخطوط محلية في `docs/fonts/` (Amiri وNoto Naskh Arabic، رخصة OFL)، والأيقونات في `docs/icons/`.
 - في وضع التطبيق يظهر الاسم «بيت القصيدة» بدل اسم الموقع.
 - التثبيت: iPhone/iPad من Safari: زر المشاركة ← «إضافة إلى الشاشة الرئيسية». Android/الحاسوب من Chrome أو Edge: زر «ثبّت التطبيق» أو قائمة المتصفح.
+
+## الاستماع (تسجيل صوتي مطابق للأبيات)
+- ضع التسجيل في `docs/audio/<slug>.m4a` (AAC أحادي 64k: `ffmpeg -i in.mp4 -vn -ac 1 -c:a aac -b:a 64k -movflags +faststart out.m4a`).
+- فرّغه بـ faster-whisper بتوقيت الكلمات (large-v3-turbo، word_timestamps=True) إلى JSON، ثم: `python3 align_audio.py <slug> tr.json audio/<slug>.m4a [المنشد]` فيكتب `audio.times` في data/<slug>.json ويطبع ما لم يطابق.
+- يظهر زر «🎧 استماع» في الصفحة: من بيت إلى بيت، وتكرار البيت والمقطع، والسرعة، والضغط على رقم البيت. يُحمَّل الصوت عند أول تشغيل ويُخزَّن للعمل دون إنترنت (لا يدخل في التخزين المسبق).

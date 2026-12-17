@@ -278,12 +278,98 @@ def meta_line(p):
             ("قافية " + p["rhyme"]) if p.get("rhyme") else None, cnt]
     return " · ".join(esc(b) for b in bits if b)
 
+# الاستماع: تسجيل صوتي لكل قصيدة (اختياري) في data/<slug>.json:
+#   "audio": {"src": "audio/<slug>.m4a", "by": "اسم المنشد", "times": {"<رقم عنصر البيت في verses، من ١>": [بداية, نهاية], ...}}
+# يُحمَّل الملف عند أول تشغيل فقط، ويخزنه عامل الخدمة فيعمل بعدها دون إنترنت.
+AUDIO_CSS = r"""
+#listen{border-color:var(--gold);color:var(--gold);font-weight:700}
+.apanel{background:var(--row);border:1px solid var(--gold);border-radius:6px;padding:12px 14px;margin:0 0 12px;font-size:15.5px;line-height:1.8}
+.apanel .arow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:6px 0}
+.apanel label{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}
+.apanel select{font:600 15px "Noto Naskh Arabic",serif;padding:3px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);max-width:12em}
+.apanel button{font:600 15px "Noto Naskh Arabic",serif;padding:6px 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.apanel button.pri{background:var(--lap);color:#f3e7c4;border-color:var(--lap);min-width:7em}
+.apanel button:disabled{opacity:.45;cursor:default}
+.astat{color:var(--mut)}.astat b{color:var(--gold)}
+.aprog{height:4px;background:var(--rule);border-radius:2px;overflow:hidden;margin-top:6px}.aprog i{display:block;height:100%;width:0;background:var(--gold)}
+body.listening .b.timed .num{cursor:pointer}
+body.listening .b:not(.timed){opacity:.55}
+.b.inrange summary{background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.b.playing summary{box-shadow:inset 0 0 0 2px var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+"""
+
+AUDIO_PANEL = ('<div class="apanel" id="apanel" hidden data-src="{src}">'
+ '<div class="astat">{by}اختر من أي بيت تبدأ وإلى أي بيت تنتهي، وكم مرة يتكرر. ويمكنك أيضًا الضغط على رقم البيت ليبدأ منه.</div>'
+ '<div class="arow"><label>من البيت <select class="afrom"></select></label><label>إلى البيت <select class="ato"></select></label></div>'
+ '<div class="arow"><label>تكرار كل بيت <select class="arepv"><option value="1">مرة</option><option value="2">مرتين</option><option value="3">٣ مرات</option><option value="5">٥ مرات</option><option value="10">١٠ مرات</option></select></label>'
+ '<label>تكرار المقطع كله <select class="arepr"><option value="1">مرة</option><option value="2">مرتين</option><option value="3">٣ مرات</option><option value="5">٥ مرات</option><option value="0">بلا توقف</option></select></label>'
+ '<label>السرعة <select class="arate"><option value="0.75">بطيئة</option><option value="1" selected>عادية</option><option value="1.25">أسرع</option></select></label></div>'
+ '<div class="arow"><button type="button" class="aplay pri">▶ تشغيل</button><button type="button" class="aprev">البيت السابق</button><button type="button" class="anext">البيت التالي</button>'
+ '<label><input type="checkbox" class="afollow" checked> تتبُّع البيت</label></div>'
+ '<div class="astat amsg" role="status"></div><div class="aprog"><i></i></div></div>')
+
+AUDIO_JS = r"""<script>
+{const P=document.getElementById('apanel'),B=document.getElementById('listen');
+if(P&&B){const T=JSON.parse(document.getElementById('atimes').textContent),ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const $=c=>P.querySelector(c),fromS=$('.afrom'),toS=$('.ato'),repV=$('.arepv'),repR=$('.arepr'),rate=$('.arate'),play=$('.aplay'),msg=$('.amsg'),bar=$('.aprog i'),follow=$('.afollow');
+const V=Object.keys(T).map(Number).sort((a,b)=>a-b).map(i=>{const d=document.getElementById('b'+i);d.classList.add('timed');return{i,d,t:T[i],lab:d.querySelector('.num').textContent.trim(),s:d.querySelector('.s').textContent.trim()};});
+V.forEach((v,k)=>{const o=n=>{const e=document.createElement('option');e.value=k;e.textContent=v.lab+' · '+v.s.split(/\s+/).slice(0,3).join(' ');return e;};fromS.append(o());toS.append(o());});
+toS.value=V.length-1;
+const au=new Audio();au.preload='auto';let loaded=null,cur=-1,rv=0,rr=0,timer=0,url='';
+function sel(){let a=+fromS.value,b=+toS.value;if(b<a){[a,b]=[b,a];}return[a,b];}
+function mark(){const[a,b]=sel();V.forEach((v,k)=>v.d.classList.toggle('inrange',k>=a&&k<=b));}
+function stat(){const[a,b]=sel();if(cur<0){msg.textContent='';return;}
+ const nv=+repV.value,nr=+repR.value;msg.innerHTML='البيت <b>'+V[cur].lab+'</b>'+(nv>1?' · التكرار '+ar(rv+1)+' من '+ar(nv):'')+(nr!==1?' · دورة المقطع '+ar(rr+1)+(nr?' من '+ar(nr):''):'');}
+function hl(){V.forEach((v,k)=>v.d.classList.toggle('playing',k===cur));if(cur>=0&&follow.checked){const r=V[cur].d.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-40)V[cur].d.scrollIntoView({block:'center',behavior:'smooth'});}stat();}
+async function load(){if(loaded)return loaded;msg.textContent='جارٍ تحميل التسجيل…';play.disabled=true;
+ loaded=fetch(P.dataset.src).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob();}).then(b=>{url=URL.createObjectURL(b);au.src=url;return new Promise((ok,no)=>{au.onloadedmetadata=ok;au.onerror=()=>no(new Error('decode'));});})
+  .catch(e=>{loaded=null;throw e;}).finally(()=>{play.disabled=false;});return loaded;}
+function seek(k){cur=k;au.currentTime=V[k].t[0];hl();}
+function step(){if(cur<0||au.paused)return;const t=au.currentTime,v=V[cur],[a,b]=sel(),dur=au.duration||1;bar.style.width=(t/dur*100)+'%';
+ if(t<v.t[1]-0.02)return;
+ if(rv+1<+repV.value){rv++;seek(cur);return;}
+ rv=0;if(cur<b){const nx=cur+1;if(Math.abs(V[nx].t[0]-v.t[1])>0.15)au.currentTime=V[nx].t[0];cur=nx;hl();return;}
+ const nr=+repR.value;if(nr===0||rr+1<nr){rr++;seek(a);return;}
+ stop(true);}
+function tick(){step();if(!au.paused)timer=requestAnimationFrame(tick);}
+async function start(k){try{await load();}catch(e){msg.textContent='تعذّر تحميل التسجيل. تأكد من الاتصال بالإنترنت عند أول تشغيل.';return;}
+ au.playbackRate=+rate.value;if(k!=null){rv=0;rr=0;seek(k);}else if(cur<0){rv=0;rr=0;seek(sel()[0]);}
+ try{await au.play();}catch(e){msg.textContent='اضغط «تشغيل» مرة أخرى.';return;}play.textContent='⏸ إيقاف مؤقت';cancelAnimationFrame(timer);timer=requestAnimationFrame(tick);}
+function pause(){au.pause();play.textContent='▶ متابعة';}
+function stop(done){au.pause();play.textContent='▶ تشغيل';if(done){msg.textContent='انتهى المقطع.';cur=-1;rv=rr=0;V.forEach(v=>v.d.classList.remove('playing'));}}
+au.addEventListener('timeupdate',step);
+au.addEventListener('ended',()=>stop(true));
+play.onclick=()=>au.paused?start():pause();
+$('.anext').onclick=()=>{const[a,b]=sel();const k=Math.min((cur<0?a-1:cur)+1,b);rv=0;start(k);};
+$('.aprev').onclick=()=>{const[a]=sel();const k=Math.max((cur<0?a+1:cur)-1,a);rv=0;start(k);};
+rate.onchange=()=>{au.playbackRate=+rate.value;};
+[fromS,toS].forEach(s=>s.onchange=()=>{mark();const[a,b]=sel();if(cur>=0&&(cur<a||cur>b)){rv=0;rr=0;if(!au.paused)seek(a);else cur=-1;}stat();});
+[repV,repR].forEach(s=>s.onchange=stat);
+V.forEach((v,k)=>v.d.querySelector('.num').addEventListener('click',e=>{if(P.hidden)return;e.preventDefault();e.stopPropagation();
+ if(+toS.value<k)toS.value=V.length-1;fromS.value=k;mark();rv=0;rr=0;start(k);}));
+B.onclick=()=>{P.hidden=!P.hidden;document.body.classList.toggle('listening',!P.hidden);B.classList.toggle('on',!P.hidden);
+ if(P.hidden){stop();V.forEach(v=>v.d.classList.remove('inrange','playing'));}else{mark();const rp=document.getElementById('rpanel'),rb=document.getElementById('recite');if(rp&&!rp.hidden&&rb)rb.click();}};
+if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('play',()=>start());navigator.mediaSession.setActionHandler('pause',pause);
+ navigator.mediaSession.setActionHandler('nexttrack',()=>$('.anext').click());navigator.mediaSession.setActionHandler('previoustrack',()=>$('.aprev').click());}
+}}
+</script>"""
+
+def audio_bits(p):
+    a = p.get("audio")
+    if not a or not a.get("times"):
+        return "", "", ""
+    by = f'التسجيل بصوت {esc(a["by"])}. ' if a.get("by") else ""
+    panel = AUDIO_PANEL.format(src=esc(a["src"]), by=by)
+    data = '<script type="application/json" id="atimes">' + json.dumps(a["times"]) + '</script>'
+    return '<button id="listen" type="button">🎧 استماع</button>\n', panel + "\n", data + AUDIO_JS
+
 def poem_page(p, site):
     v0 = p["verses"][0]
     header = (f'<p class="crumb"><a href="index.html#{p.get("status","learning")}">← {esc(site["title"])}</a></p>\n'
               f'<h1>{esc(p["title"])}</h1>\n<p>{p.get("subtitle","")}</p>\n'
               f'<p class="meta">{meta_line(p)}</p>\n'
               f'<div class="first"><span>{v0["s"]}</span><span>{v0["a"]}</span></div>')
+    abtn, apanel, ajs = audio_bits(p)
     rows = []
     n = 0
     for i, v in enumerate(p["verses"], 1):
@@ -306,12 +392,12 @@ def poem_page(p, site):
     intro = (f'<div class="intro"><b>{esc(p.get("intro_label","تقديم:"))}</b> {p["intro"]}</div>' if p.get("intro") else "")
     main = (f'{intro}\n<div class="bar">\n<input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">\n'
             '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n'
-            '<button id="recite" type="button">🎙 تسميع</button>\n'
-            '<span class="count" id="count" data-unit="بيتًا"></span>\n</div>\n'
+            '<button id="recite" type="button">🎙 تسميع</button>\n' + abtn +
+            '<span class="count" id="count" data-unit="بيتًا"></span>\n</div>\n' + apanel
             + RECITE_PANEL.format(pages=f'https://v4pv92ds4d-oss.github.io/mahfuzati/{p["slug"]}.html') + '\n'
             f'<div class="poem">\n' + "\n".join(rows) + '\n</div>\n'
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
-    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS, RECITE_CSS)
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS + ajs, RECITE_CSS + (AUDIO_CSS if ajs else ""))
 
 def story_page(p, site):
     header = (f'<p class="crumb"><a href="index.html#{p.get("status","learning")}">← {esc(site["title"])}</a></p>\n'
@@ -471,7 +557,8 @@ def write_app(site):
     }
     (OUT / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     files = sorted(f.relative_to(OUT).as_posix() for f in OUT.rglob("*")
-                   if f.is_file() and f.name not in ("sw.js", ".nojekyll", "404.html"))
+                   if f.is_file() and f.name not in ("sw.js", ".nojekyll", "404.html")
+                   and not f.relative_to(OUT).as_posix().startswith("audio/"))
     h = hashlib.sha1()
     for f in files:
         h.update(f.encode()); h.update((OUT / f).read_bytes())

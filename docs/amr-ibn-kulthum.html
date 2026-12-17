@@ -125,6 +125,21 @@ body.reciting .w.miss{color:#b91c1c;background:none;text-decoration:underline wa
 body.reciting .w.hint{color:var(--ink);opacity:.6;background:none!important;text-decoration:underline dotted}
 body.reciting .b.cur summary{box-shadow:inset 0 0 0 2px var(--gold)}
 @media (prefers-reduced-motion:reduce){.w{transition:none}}
+
+#listen{border-color:var(--gold);color:var(--gold);font-weight:700}
+.apanel{background:var(--row);border:1px solid var(--gold);border-radius:6px;padding:12px 14px;margin:0 0 12px;font-size:15.5px;line-height:1.8}
+.apanel .arow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:6px 0}
+.apanel label{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}
+.apanel select{font:600 15px "Noto Naskh Arabic",serif;padding:3px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);max-width:12em}
+.apanel button{font:600 15px "Noto Naskh Arabic",serif;padding:6px 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.apanel button.pri{background:var(--lap);color:#f3e7c4;border-color:var(--lap);min-width:7em}
+.apanel button:disabled{opacity:.45;cursor:default}
+.astat{color:var(--mut)}.astat b{color:var(--gold)}
+.aprog{height:4px;background:var(--rule);border-radius:2px;overflow:hidden;margin-top:6px}.aprog i{display:block;height:100%;width:0;background:var(--gold)}
+body.listening .b.timed .num{cursor:pointer}
+body.listening .b:not(.timed){opacity:.55}
+.b.inrange summary{background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.b.playing summary{box-shadow:inset 0 0 0 2px var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
 </style>
 </head>
 <body>
@@ -143,8 +158,10 @@ body.reciting .b.cur summary{box-shadow:inset 0 0 0 2px var(--gold)}
 <button id="openAll" type="button">افتح الشروح كلها</button>
 <button id="closeAll" type="button">اطوِ الشروح كلها</button>
 <button id="recite" type="button">🎙 تسميع</button>
+<button id="listen" type="button">🎧 استماع</button>
 <span class="count" id="count" data-unit="بيتًا"></span>
 </div>
+<div class="apanel" id="apanel" hidden data-src="audio/amr-ibn-kulthum.m4a"><div class="astat">اختر من أي بيت تبدأ وإلى أي بيت تنتهي، وكم مرة يتكرر. ويمكنك أيضًا الضغط على رقم البيت ليبدأ منه.</div><div class="arow"><label>من البيت <select class="afrom"></select></label><label>إلى البيت <select class="ato"></select></label></div><div class="arow"><label>تكرار كل بيت <select class="arepv"><option value="1">مرة</option><option value="2">مرتين</option><option value="3">٣ مرات</option><option value="5">٥ مرات</option><option value="10">١٠ مرات</option></select></label><label>تكرار المقطع كله <select class="arepr"><option value="1">مرة</option><option value="2">مرتين</option><option value="3">٣ مرات</option><option value="5">٥ مرات</option><option value="0">بلا توقف</option></select></label><label>السرعة <select class="arate"><option value="0.75">بطيئة</option><option value="1" selected>عادية</option><option value="1.25">أسرع</option></select></label></div><div class="arow"><button type="button" class="aplay pri">▶ تشغيل</button><button type="button" class="aprev">البيت السابق</button><button type="button" class="anext">البيت التالي</button><label><input type="checkbox" class="afollow" checked> تتبُّع البيت</label></div><div class="astat amsg" role="status"></div><div class="aprog"><i></i></div></div>
 <div class="rpanel" id="rpanel" hidden data-pages="https://v4pv92ds4d-oss.github.io/mahfuzati/amr-ibn-kulthum.html"><div>اضغط «ابدأ الكلام» وسمّع من حفظك: تظهر كل كلمة تنطقها صحيحة في موضعها، وتظهر الكلمة التي تتجاوزها بالأحمر. للبدء من بيت آخر اضغط على البيت. يعمل في Chrome وEdge وSafari، ويحتاج إلى اتصال بالإنترنت وإذن الميكروفون.</div><div class="rbtns"><button type="button" class="rstart pri">🎙 ابدأ الكلام</button><button type="button" class="rhint">اكشف البيت الحالي</button><button type="button" class="rskip">تجاوز كلمة</button><button type="button" class="rend">أنهِ وأظهر الملخص</button><button type="button" class="rreset">ابدأ من الأول</button></div><div class="rstat"></div><div class="rmsg" role="status"></div><div class="rheard"></div><div class="rsum" hidden></div></div>
 <div class="poem">
 <details class="b" id="b1" data-item><summary><span class="num" title="">١</span><span class="s">أَلا هُبِّي بصَحنِكِ فاصبَحِينا</span><span class="a">ولا تُبقِي خُمورَ الأَندَرِينا</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><p>هبّ من نومه هبًّا: إذا استيقظ. الصحن: القدح العظيم، والجمع الصحون. الصبح: سقي الصبوح، والفعل صبح يصبح. أبقيت الشيء وبقيته بمعنى. الأندرون: قرى بالشام.</p><p>يقول: ألا استيقظي من نومك أيتها الساقية واسقيني الصبوح بقدحك العظيم، ولا تدخري خمر هذه القرى.</p><p class="src">الزوزني، شرح المعلقات السبع ص٢١٥</p></div></details>
@@ -327,6 +344,50 @@ $('.rend').addEventListener('click',summary);
 $('.rreset').addEventListener('click',()=>{base={p:0,m:new Map(),x:[]};cur=clone(base);hints.clear();heard='';$('.rsum').hidden=true;if(active&&rec)rec.abort();render();});
 verses.forEach((d,vi)=>d.querySelector('summary').addEventListener('click',e=>{if(!document.body.classList.contains('reciting'))return;e.preventDefault();
  const i=W.findIndex(w=>w.v===vi);if(i<0)return;for(const k of [...cur.m.keys()])if(k>=i)cur.m.delete(k);cur.p=i;base=clone(cur);if(active&&rec)rec.abort();render();}));}
+</script><script type="application/json" id="atimes">{"1": [2.51, 10.36], "2": [10.21, 17.6], "3": [17.45, 25.06], "4": [24.91, 30.58], "5": [31.89, 39.44], "6": [39.29, 46.96], "7": [46.81, 54.42], "8": [54.27, 62.48], "9": [62.33, 70.1], "10": [69.95, 77.88], "11": [77.73, 85.2], "12": [85.05, 93.06], "13": [92.91, 100.62], "14": [100.47, 107.66], "15": [107.51, 115.18], "16": [115.03, 122.12], "17": [121.97, 129.42], "18": [129.27, 136.3], "19": [136.15, 143.98], "20": [143.83, 151.1], "21": [150.95, 158.9], "22": [158.75, 166.04], "23": [165.89, 172.82], "24": [172.67, 180.66], "25": [180.51, 187.76], "26": [187.61, 195.42], "27": [195.27, 202.48], "28": [202.33, 210.26], "29": [210.11, 217.12], "30": [216.97, 224.34], "31": [224.19, 232.64], "32": [232.49, 239.66], "33": [239.51, 247.04], "34": [246.89, 254.08], "35": [253.93, 261.54], "36": [261.39, 267.98], "37": [267.83, 275.22], "38": [275.07, 282.16], "39": [282.01, 289.32], "40": [289.17, 296.36], "41": [296.21, 303.08], "42": [302.93, 310.26], "43": [310.11, 316.78], "44": [316.63, 323.74], "45": [323.59, 330.68], "46": [330.53, 337.68], "47": [337.53, 344.68], "48": [344.53, 351.96], "49": [351.81, 358.92], "50": [358.77, 366.26], "51": [366.11, 372.86], "52": [372.71, 380.52], "53": [380.37, 387.5], "54": [387.35, 394.74], "55": [394.59, 402.06], "56": [401.91, 409.56], "57": [409.41, 416.52], "58": [416.37, 423.52], "59": [423.37, 430.6], "60": [430.45, 437.64], "61": [437.49, 445.52], "62": [445.37, 451.86], "63": [451.71, 459.04], "64": [458.89, 465.66], "65": [465.51, 472.9], "66": [472.75, 479.76], "67": [479.61, 486.68], "68": [486.53, 493.84], "69": [493.69, 501.0], "70": [500.85, 508.22], "71": [508.07, 515.66], "72": [515.51, 522.78], "73": [522.63, 529.84], "74": [529.69, 537.08], "75": [536.93, 543.56], "76": [543.41, 551.66], "77": [551.51, 558.86], "78": [558.71, 565.22], "79": [565.07, 572.88], "80": [572.73, 580.22], "81": [580.07, 587.88], "82": [587.73, 594.7], "83": [594.55, 601.82], "84": [601.67, 609.08], "85": [608.93, 615.96], "86": [615.81, 622.86], "87": [622.71, 630.88]}</script><script>
+{const P=document.getElementById('apanel'),B=document.getElementById('listen');
+if(P&&B){const T=JSON.parse(document.getElementById('atimes').textContent),ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const $=c=>P.querySelector(c),fromS=$('.afrom'),toS=$('.ato'),repV=$('.arepv'),repR=$('.arepr'),rate=$('.arate'),play=$('.aplay'),msg=$('.amsg'),bar=$('.aprog i'),follow=$('.afollow');
+const V=Object.keys(T).map(Number).sort((a,b)=>a-b).map(i=>{const d=document.getElementById('b'+i);d.classList.add('timed');return{i,d,t:T[i],lab:d.querySelector('.num').textContent.trim(),s:d.querySelector('.s').textContent.trim()};});
+V.forEach((v,k)=>{const o=n=>{const e=document.createElement('option');e.value=k;e.textContent=v.lab+' · '+v.s.split(/\s+/).slice(0,3).join(' ');return e;};fromS.append(o());toS.append(o());});
+toS.value=V.length-1;
+const au=new Audio();au.preload='auto';let loaded=null,cur=-1,rv=0,rr=0,timer=0,url='';
+function sel(){let a=+fromS.value,b=+toS.value;if(b<a){[a,b]=[b,a];}return[a,b];}
+function mark(){const[a,b]=sel();V.forEach((v,k)=>v.d.classList.toggle('inrange',k>=a&&k<=b));}
+function stat(){const[a,b]=sel();if(cur<0){msg.textContent='';return;}
+ const nv=+repV.value,nr=+repR.value;msg.innerHTML='البيت <b>'+V[cur].lab+'</b>'+(nv>1?' · التكرار '+ar(rv+1)+' من '+ar(nv):'')+(nr!==1?' · دورة المقطع '+ar(rr+1)+(nr?' من '+ar(nr):''):'');}
+function hl(){V.forEach((v,k)=>v.d.classList.toggle('playing',k===cur));if(cur>=0&&follow.checked){const r=V[cur].d.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-40)V[cur].d.scrollIntoView({block:'center',behavior:'smooth'});}stat();}
+async function load(){if(loaded)return loaded;msg.textContent='جارٍ تحميل التسجيل…';play.disabled=true;
+ loaded=fetch(P.dataset.src).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob();}).then(b=>{url=URL.createObjectURL(b);au.src=url;return new Promise((ok,no)=>{au.onloadedmetadata=ok;au.onerror=()=>no(new Error('decode'));});})
+  .catch(e=>{loaded=null;throw e;}).finally(()=>{play.disabled=false;});return loaded;}
+function seek(k){cur=k;au.currentTime=V[k].t[0];hl();}
+function step(){if(cur<0||au.paused)return;const t=au.currentTime,v=V[cur],[a,b]=sel(),dur=au.duration||1;bar.style.width=(t/dur*100)+'%';
+ if(t<v.t[1]-0.02)return;
+ if(rv+1<+repV.value){rv++;seek(cur);return;}
+ rv=0;if(cur<b){const nx=cur+1;if(Math.abs(V[nx].t[0]-v.t[1])>0.15)au.currentTime=V[nx].t[0];cur=nx;hl();return;}
+ const nr=+repR.value;if(nr===0||rr+1<nr){rr++;seek(a);return;}
+ stop(true);}
+function tick(){step();if(!au.paused)timer=requestAnimationFrame(tick);}
+async function start(k){try{await load();}catch(e){msg.textContent='تعذّر تحميل التسجيل. تأكد من الاتصال بالإنترنت عند أول تشغيل.';return;}
+ au.playbackRate=+rate.value;if(k!=null){rv=0;rr=0;seek(k);}else if(cur<0){rv=0;rr=0;seek(sel()[0]);}
+ try{await au.play();}catch(e){msg.textContent='اضغط «تشغيل» مرة أخرى.';return;}play.textContent='⏸ إيقاف مؤقت';cancelAnimationFrame(timer);timer=requestAnimationFrame(tick);}
+function pause(){au.pause();play.textContent='▶ متابعة';}
+function stop(done){au.pause();play.textContent='▶ تشغيل';if(done){msg.textContent='انتهى المقطع.';cur=-1;rv=rr=0;V.forEach(v=>v.d.classList.remove('playing'));}}
+au.addEventListener('timeupdate',step);
+au.addEventListener('ended',()=>stop(true));
+play.onclick=()=>au.paused?start():pause();
+$('.anext').onclick=()=>{const[a,b]=sel();const k=Math.min((cur<0?a-1:cur)+1,b);rv=0;start(k);};
+$('.aprev').onclick=()=>{const[a]=sel();const k=Math.max((cur<0?a+1:cur)-1,a);rv=0;start(k);};
+rate.onchange=()=>{au.playbackRate=+rate.value;};
+[fromS,toS].forEach(s=>s.onchange=()=>{mark();const[a,b]=sel();if(cur>=0&&(cur<a||cur>b)){rv=0;rr=0;if(!au.paused)seek(a);else cur=-1;}stat();});
+[repV,repR].forEach(s=>s.onchange=stat);
+V.forEach((v,k)=>v.d.querySelector('.num').addEventListener('click',e=>{if(P.hidden)return;e.preventDefault();e.stopPropagation();
+ if(+toS.value<k)toS.value=V.length-1;fromS.value=k;mark();rv=0;rr=0;start(k);}));
+B.onclick=()=>{P.hidden=!P.hidden;document.body.classList.toggle('listening',!P.hidden);B.classList.toggle('on',!P.hidden);
+ if(P.hidden){stop();V.forEach(v=>v.d.classList.remove('inrange','playing'));}else{mark();const rp=document.getElementById('rpanel'),rb=document.getElementById('recite');if(rp&&!rp.hidden&&rb)rb.click();}};
+if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('play',()=>start());navigator.mediaSession.setActionHandler('pause',pause);
+ navigator.mediaSession.setActionHandler('nexttrack',()=>$('.anext').click());navigator.mediaSession.setActionHandler('previoustrack',()=>$('.aprev').click());}
+}}
 </script>
 </body>
 </html>
