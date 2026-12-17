@@ -6,3 +6,10 @@
 - النشر: Claude Artifact https://claude.ai/artifact/FGcuSwuBYJCj9mDHq7yiyQ (slug 738e397e-0527-4272-b724-c6c1d9676aab)، يُعاد نشر ملفات docs/ بأسماءها نفسها.
 
 إضافة قصيدة: اكتب data/<slug>.json ← أضف slug إلى site.json ← build.py ← انشر index.html و<slug>.html.
+
+## التطبيق «بيت القصيدة» (PWA)
+الموقع نفسه يُثبَّت تطبيقًا على الجوال والحاسوب ويعمل دون إنترنت:
+- `docs/manifest.webmanifest` و`docs/sw.js` يولّدهما `build.py` (دالة `write_app`)، وتتغير نسخة المخزن تلقائيًّا مع كل بناء.
+- الخطوط محلية في `docs/fonts/` (Amiri وNoto Naskh Arabic، رخصة OFL)، والأيقونات في `docs/icons/`.
+- في وضع التطبيق يظهر الاسم «بيت القصيدة» بدل اسم الموقع.
+- التثبيت: iPhone/iPad من Safari: زر المشاركة ← «إضافة إلى الشاشة الرئيسية». Android/الحاسوب من Chrome أو Edge: زر «ثبّت التطبيق» أو قائمة المتصفح.

@@ -3,14 +3,24 @@
 كل صفحة مستقلة بذاتها (CSS وJS داخلها)، فتعمل دون إنترنت ودون خادم.
 الاستعمال:  python3 build.py
 """
-import json, html, pathlib
+import json, html, pathlib, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "docs"
 AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 ar = lambda n: str(n).translate(AR)
 esc = html.escape
 
-CSS = r""".poem .red,.first .red{color:#b3261e}
+FONT_CSS = r"""@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/amiri-400-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/amiri-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/amiri-700-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/amiri-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/noto-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/noto-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+"""
+
+CSS = FONT_CSS + r""".poem .red,.first .red{color:#b3261e}
 
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1522);--ink:light-dark(#1d1a16,#ece6d8);--mut:light-dark(#6b6457,#a79f8e);--lap:#13294b;--gold:light-dark(#a87a1f,#d4a94a);--rule:light-dark(#e2d6b8,#2c3547);--row:light-dark(#fff,#141b2b);--xc:light-dark(#9a3412,#f0a27a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -207,17 +217,43 @@ RECITE_PANEL = ('<div class="rpanel" id="rpanel" hidden data-pages="{pages}">'
  '<button type="button" class="rskip">تجاوز كلمة</button><button type="button" class="rend">أنهِ وأظهر الملخص</button><button type="button" class="rreset">ابدأ من الأول</button></div>'
  '<div class="rstat"></div><div class="rmsg" role="status"></div><div class="rheard"></div><div class="rsum" hidden></div></div>')
 
+APP_NAME = "بيت القصيدة"
+APP_HEAD = f"""<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#13294b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="{APP_NAME}">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">"""
+
+# التطبيق: تسجيل عامل الخدمة (يعمل دون إنترنت بعد أول فتح)، وتمييز وضع التطبيق المثبَّت.
+APP_JS = r"""<script>
+{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(sa){document.documentElement.classList.add('app');document.title=document.title.replace('محفوظاتي الأدبية','بيت القصيدة');
+ addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('.head h1');if(h&&h.textContent==='محفوظاتي الأدبية')h.textContent='بيت القصيدة';
+ document.querySelectorAll('.crumb a').forEach(a=>{a.textContent=a.textContent.replace('محفوظاتي الأدبية','بيت القصيدة');});});}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}}
+</script>"""
+
+APP_CSS = r"""
+.head{padding-top:max(clamp(22px,4vw,48px),calc(env(safe-area-inset-top) + 14px));padding-inline:max(5vw,16px,env(safe-area-inset-left))}
+body{padding-bottom:env(safe-area-inset-bottom)}
+html.app{-webkit-tap-highlight-color:transparent}
+html.app body{overscroll-behavior-y:none}
+"""
+
 def page(title, desc, header, main, extra_js="", extra_css=""):
     return f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(title)}</title>
 <meta name="claude:search" content="{esc(desc)}">
 <meta name="description" content="{esc(desc)}">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
-<style>{CSS}{extra_css}</style>
+{APP_HEAD}
+<style>{CSS}{APP_CSS}{extra_css}</style>
 </head>
 <body>
 <header class="head">
@@ -228,6 +264,7 @@ def page(title, desc, header, main, extra_js="", extra_css=""):
 {main}
 </main>
 {JS}
+{APP_JS}
 {extra_js}
 </body>
 </html>
@@ -341,10 +378,16 @@ def index_page(poems, site):
             '<div class="cards" id="done"></div><div class="cards" id="learning"></div>'
             '<p class="foot">لنقل نص من قسم إلى آخر اضغط زرّ ⇄ في زاوية بطاقته، فيُحفظ النقل في هذا المتصفح. '
             'ولتثبيت النقل لكل من يفتح الموقع قل لي في المحادثة: «انقل كذا إلى المحفوظات».</p></div>'
-            '<div id="pool" hidden>' + cards + '</div>')
+            '<div id="pool" hidden>' + cards + '</div>'
+            '<div class="inst" id="inst" hidden><span class="it"></span>'
+            '<button type="button" class="ib" hidden>ثبّت التطبيق</button><button type="button" class="ix" aria-label="إغلاق">×</button></div>')
     return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات في قسمين، المحفوظ وما هو قيد الحفظ، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main, INDEX_JS, INDEX_CSS)
 
 INDEX_CSS = r"""
+.inst{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--lap);color:#f4ead2;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;font-size:15px;box-shadow:0 6px 24px #0005;max-width:620px;margin:0 auto}
+.inst[hidden]{display:none}.inst .it{flex:1}
+.inst .ib{font:700 15px "Noto Naskh Arabic",serif;background:#d4a94a;color:#13294b;border:0;border-radius:6px;padding:6px 14px;cursor:pointer}
+.inst .ix{background:none;border:0;color:#f1d58e;font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
 .cardw{position:relative}.cardw .card{height:100%}
 .mv{position:absolute;top:10px;left:10px;font:600 13px "Noto Naskh Arabic",serif;border:1px solid var(--rule);background:var(--bg);color:var(--mut);border-radius:4px;padding:2px 8px;cursor:pointer}
 .mv:hover{border-color:var(--gold);color:var(--gold)}
@@ -388,6 +431,15 @@ q.addEventListener('input',filter);
 ws.forEach(w=>w.querySelector('.mv').addEventListener('click',()=>{const def=w.dataset.st,c=ov[w.dataset.slug]||def,nx=c==='done'?'learning':'done';
  if(nx===def)delete ov[w.dataset.slug];else ov[w.dataset.slug]=nx;try{localStorage.setItem(K,JSON.stringify(ov));}catch(_){}place();}));
 addEventListener('hashchange',route);place();route();}
+{const box=document.getElementById('inst'),KI='mahfuzati-inst',sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let seen=false;try{seen=!!localStorage.getItem(KI);}catch(_){}
+if(box&&!sa&&!seen&&location.protocol==='https:'){const t=box.querySelector('.it'),b=box.querySelector('.ib');
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ box.querySelector('.ix').onclick=()=>{box.hidden=true;try{localStorage.setItem(KI,'1');}catch(_){}};
+ if(ios){t.innerHTML='لتثبيت «بيت القصيدة» تطبيقًا: اضغط زر المشاركة <b>⎙</b> ثم «إضافة إلى الشاشة الرئيسية».';box.hidden=false;}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();t.textContent='ثبّت «بيت القصيدة» تطبيقًا على جهازك، ويعمل دون إنترنت.';b.hidden=false;box.hidden=false;
+  b.onclick=async()=>{e.prompt();try{await e.userChoice;}catch(_){}box.hidden=true;};});
+ addEventListener('appinstalled',()=>{box.hidden=true;});}}
 </script>"""
 
 def main():
@@ -401,7 +453,42 @@ def main():
         fn = story_page if p.get("kind") == "story" else poem_page
         (OUT / f"{slug}.html").write_text(fn(p, site), encoding="utf-8")
     (OUT / "index.html").write_text(index_page(poems, site), encoding="utf-8")
+    write_app(site)
     print("built", len(poems), "poems ->", OUT)
+
+def write_app(site):
+    """ملف التعريف (manifest) وعامل الخدمة (sw.js) ليُثبَّت الموقع تطبيقًا ويعمل دون إنترنت."""
+    manifest = {
+        "name": APP_NAME, "short_name": APP_NAME, "description": site["tagline"],
+        "lang": "ar", "dir": "rtl", "start_url": "./", "scope": "./", "id": "./",
+        "display": "standalone", "orientation": "any",
+        "background_color": "#13294b", "theme_color": "#13294b",
+        "icons": [
+            {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    }
+    (OUT / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    files = sorted(f.relative_to(OUT).as_posix() for f in OUT.rglob("*")
+                   if f.is_file() and f.name not in ("sw.js", ".nojekyll", "404.html"))
+    h = hashlib.sha1()
+    for f in files:
+        h.update(f.encode()); h.update((OUT / f).read_bytes())
+    sw = SW_JS.replace("__VERSION__", h.hexdigest()[:12]).replace("__FILES__", json.dumps(["./"] + files))
+    (OUT / "sw.js").write_text(sw, encoding="utf-8")
+
+# الصفحات: الشبكة أولًا (فيظهر كل تحديث عند الاتصال)، ثم النسخة المخزنة دون اتصال.
+# الخطوط والأيقونات: المخزن أولًا. وكل الصفحات تُخزَّن عند التثبيت.
+SW_JS = r"""const V='mahfuzati-__VERSION__',FILES=__FILES__;
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+ const page=r.mode==='navigate'||r.destination==='document';
+ if(page){e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));}return res;})
+  .catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('./index.html'))));return;}
+ e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));}return res;})));});
+"""
 
 if __name__ == "__main__":
     main()
