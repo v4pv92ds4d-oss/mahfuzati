@@ -224,8 +224,8 @@ APP_HEAD = f"""<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="{APP_NAME}">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=3">"""
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=4">"""
 
 # التطبيق: تسجيل عامل الخدمة (يعمل دون إنترنت بعد أول فتح)، وتمييز وضع التطبيق المثبَّت.
 APP_JS = r"""<script>
@@ -550,9 +550,9 @@ def write_app(site):
         "display": "standalone", "orientation": "any",
         "background_color": "#13294b", "theme_color": "#13294b",
         "icons": [
-            {"src": "icons/icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-            {"src": "icons/icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-            {"src": "icons/icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+            {"src": "icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "icons/icon-512.png?v=4", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "icons/icon-512.png?v=4", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
         ],
     }
     (OUT / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
