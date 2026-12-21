@@ -63,6 +63,11 @@ a{color:inherit}
 .full p{margin:0 0 6px}
 .full .src{font:600 14.5px "Noto Naskh Arabic",serif;color:var(--gold);border-bottom:1px solid var(--rule);margin:12px 0 6px;padding-bottom:2px}
 .full .src:first-child{margin-top:4px}.full p:empty{display:none}
+.full h4{font:700 15px/1.6 inherit;color:var(--gold);margin:4px 0 6px}
+.full details.sub{border-top:1px dashed color-mix(in srgb,var(--gold) 45%,transparent);margin:10px 0 0;padding:6px 0 0}
+.full details.sub>summary{display:block;list-style:none;padding:4px 2px;background:none;grid-template-columns:none;cursor:pointer;color:var(--gold);font-weight:700;font-size:15px}
+.full details.sub[open]>summary{margin-bottom:6px}
+.full p.sh{text-align:center;font-family:Amiri,serif;font-size:17.5px;margin:4px 0 8px}
 .full .q{display:block;font:400 19px/1.8 Amiri,serif;text-align:center;color:var(--gold);margin:4px 0 8px}
 .tag{display:inline-block;font:13px "Noto Naskh Arabic",serif;color:var(--mut);border:1px solid var(--rule);border-radius:4px;padding:0 6px;margin:0 0 6px 6px}
 .tag.z{color:var(--gold);border-color:var(--gold)}
