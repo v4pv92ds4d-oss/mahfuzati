@@ -20,7 +20,7 @@ FONT_CSS = r"""@font-face{font-family:'Amiri';font-style:normal;font-weight:400;
 @font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/noto-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 """
 
-CSS = FONT_CSS + r""".poem .red,.first .red{color:#b3261e}
+CSS = FONT_CSS + r""".poem .red,.first .red,.poem .num.rednum{color:#b3261e}
 
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1522);--ink:light-dark(#1d1a16,#ece6d8);--mut:light-dark(#6b6457,#a79f8e);--lap:#13294b;--gold:light-dark(#a87a1f,#d4a94a);--rule:light-dark(#e2d6b8,#2c3547);--row:light-dark(#fff,#141b2b);--xc:light-dark(#9a3412,#f0a27a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -34,7 +34,7 @@ a{color:inherit}
 .head p{margin:0;max-width:72ch;color:#d9cfb6;font-size:16px}
 .head .meta{margin-top:8px;color:#f4ead2;font-size:15px}
 .head .first{font:400 clamp(20px,2.6vw,26px)/1.8 Amiri,serif;color:#fff7e2;margin:16px 0 20px}
-.head .first span{display:inline-block;margin-inline-end:2.2em}
+.head .first>span{display:inline-block;margin-inline-end:2.2em}
 .border{display:block;width:100%;height:30px;margin-top:14px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
 .intro{border:1px solid var(--rule);background:var(--row);margin:22px 0 0;padding:12px 16px;font-size:15.5px;color:var(--mut)}
@@ -63,6 +63,12 @@ a{color:inherit}
 .full p{margin:0 0 6px}
 .full .src{font:600 14.5px "Noto Naskh Arabic",serif;color:var(--gold);border-bottom:1px solid var(--rule);margin:12px 0 6px;padding-bottom:2px}
 .full .src:first-child{margin-top:4px}.full p:empty{display:none}
+.full h4{font:700 15px/1.6 inherit;color:var(--gold);margin:4px 0 6px}
+.full details.sub{border-top:1px dashed color-mix(in srgb,var(--gold) 45%,transparent);margin:10px 0 0;padding:6px 0 0}
+.full details.sub>summary{display:block;list-style:none;padding:4px 2px;background:none;grid-template-columns:none;cursor:pointer;color:var(--gold);font-weight:700;font-size:15px}
+.full details.sub[open]>summary{margin-bottom:6px}
+.full details.sub p.note{font-size:13.5px;opacity:.75;border-right:2px solid var(--gold);padding-right:8px}
+.full p.sh{text-align:center;font-family:Amiri,serif;font-size:17.5px;margin:4px 0 8px}
 .full .q{display:block;font:400 19px/1.8 Amiri,serif;text-align:center;color:var(--gold);margin:4px 0 8px}
 .tag{display:inline-block;font:13px "Noto Naskh Arabic",serif;color:var(--mut);border:1px solid var(--rule);border-radius:4px;padding:0 6px;margin:0 0 6px 6px}
 .tag.z{color:var(--gold);border-color:var(--gold)}
@@ -387,7 +393,7 @@ def poem_page(p, site):
             label, cls = ar(v.get("un", n)), "b"
         mk = '<span class="mk" aria-label="الشرح">▾</span>' if sh else '<span class="nomk"></span>'
         body = f'<div class="full">{sh}</div>' if sh else ''
-        rows.append(f'<details class="{cls}" id="b{i}" data-item><summary><span class="num" title="{p.get('extra_title','زيادة ليست في نسختك') if v.get('extra') else ''}">{label}</span>'
+        rows.append(f'<details class="{cls}" id="b{i}" data-item><summary><span class="num{' rednum' if v.get('rednum') else ''}" title="{p.get('extra_title','زيادة ليست في نسختك') if v.get('extra') else esc(v.get('note',''))}">{label}</span>'
                     f'<span class="s">{v["s"]}</span><span class="a">{v["a"]}</span>{mk}</summary>{body}</details>')
     intro = (f'<div class="intro"><b>{esc(p.get("intro_label","تقديم:"))}</b> {p["intro"]}</div>' if p.get("intro") else "")
     main = (f'{intro}\n<div class="bar">\n<input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">\n'
