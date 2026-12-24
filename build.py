@@ -495,6 +495,51 @@ back.onclick=()=>{const rs=rows.filter(r=>r.el.classList.contains('gone'));if(rs
 paint();ERR.watch(paint);}
 </script>"""
 
+# خانة النص: المحفوظ / قيد الحفظ / المراجعة. الخانة الأولى من الحقل status في data/<slug>.json (done / learning / review)،
+# وتغييرها من البطاقة أو من صفحة النص يُحفظ في هذا الجهاز وحده (localStorage، المفتاح mahfuzati-status: {slug: الخانة}).
+STATUSES = [("done", "المحفوظ", "ما أتممتُ حفظه"),
+            ("learning", "قيد الحفظ", "ما أحفظه الآن أو في الخطة"),
+            ("review", "المراجعة", "ما حفظتُه ويحتاج إلى مراجعة")]
+
+def status_of(p):
+    st = p.get("status", "learning")
+    assert st in [s for s, _, _ in STATUSES], (p["slug"], st)
+    return st
+
+def status_seg(p):
+    btns = "".join(f'<button type="button" data-v="{s}" aria-pressed="{str(s == status_of(p)).lower()}">{name}</button>' for s, name, _ in STATUSES)
+    return f'<div class="seg" role="group" aria-label="خانة «{esc(p["title"])}»" data-slug="{p["slug"]}" data-st="{status_of(p)}">{btns}</div>'
+
+ST_CSS = r"""
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--bg)}
+.seg button{font:600 15px "Noto Naskh Arabic",serif;min-height:44px;padding:0 6px;border:0;border-inline-start:1px solid var(--rule);background:none;color:var(--mut);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.seg button:first-child{border-inline-start:0}
+.seg button:hover{color:var(--gold)}
+.seg button[aria-pressed=true]{background:var(--lap);color:#f3e7c4}
+.seg button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.wrap>.seg{max-width:420px;margin:18px 0 0}
+@media print{.seg{display:none}}
+"""
+
+# يعتمد على ERR.toast، فيوضع بعد ERR_LIB. كل تغيير يُطلق الحدث statuschange
+ST_LIB = r"""<script>
+const ST=(()=>{const K='mahfuzati-status',names=__NAMES__;let mem={};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(K)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem;}};
+const segs=[...document.querySelectorAll('.seg')];
+const get=g=>{const v=load()[g.dataset.slug];return Object.hasOwn(names,v)?v:g.dataset.st;};
+function paint(){segs.forEach(g=>{const st=get(g);g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st));});document.dispatchEvent(new Event('statuschange'));}
+function set(g,v){const d=load();if(v===g.dataset.st)delete d[g.dataset.slug];else d[g.dataset.slug]=v;mem=d;let ok=true;try{localStorage.setItem(K,JSON.stringify(d));}catch(_){ok=false;}paint();return ok;}
+segs.forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=get(g),v=b.dataset.v;if(v===was)return;
+ const ok=set(g,v);ERR.toast('نُقل إلى «'+names[v]+'»'+(ok?'':' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>set(g,was));}));
+addEventListener('pageshow',e=>{if(e.persisted)paint();});addEventListener('storage',e=>{if(e.key===K||e.key===null)paint();});
+return{ids:Object.keys(names),get,paint};})();
+</script>""".replace("__NAMES__", json.dumps({s: n for s, n, _ in STATUSES}, ensure_ascii=False))
+
+# في صفحة النص: رابط الرجوع يقود إلى خانته الحالية
+ST_PAGE_JS = r"""<script>
+{const g=document.querySelector('.wrap>.seg'),a=document.querySelector('.crumb a');document.addEventListener('statuschange',()=>{a.hash=ST.get(g);});ST.paint();}
+</script>"""
+
 def errors_page(poems, site):
     header = (f'<p class="crumb"><a href="index.html">← {esc(site["title"])}</a></p>\n<h1>أخطاء التسميع</h1>\n'
               '<p>كل بيت أخطأت في تسميعه وعدد مرات الخطأ فيه. اضغط البيت لتفتحه في قصيدته.</p>')
@@ -555,7 +600,7 @@ draw();ERR.watch(draw);{const t=location.hash&&document.getElementById(location.
 
 def poem_page(p, site):
     v0 = p["verses"][0]
-    header = (f'<p class="crumb"><a href="index.html#{p.get("status","learning")}">← {esc(site["title"])}</a></p>\n'
+    header = (f'<p class="crumb"><a href="index.html#{status_of(p)}">← {esc(site["title"])}</a></p>\n'
               f'<h1>{esc(p["title"])}</h1>\n<p>{p.get("subtitle","")}</p>\n'
               f'<p class="meta">{meta_line(p)}</p>\n'
               f'<div class="first"><span>{v0["s"]}</span><span>{v0["a"]}</span></div>')
@@ -581,17 +626,17 @@ def poem_page(p, site):
         rows.append(f'<details class="{cls}" id="b{i}" data-item data-k="{key(v["s"])}"><summary><span class="num{' rednum' if v.get('rednum') else ''}" title="{p.get('extra_title','زيادة ليست في نسختك') if v.get('extra') else esc(v.get('note',''))}">{label}</span>'
                     f'<span class="s">{v["s"]}</span><span class="a">{v["a"]}</span>{mk}</summary>{body}</details>')
     intro = (f'<div class="intro"><b>{esc(p.get("intro_label","تقديم:"))}</b> {p["intro"]}</div>' if p.get("intro") else "")
-    main = (f'{intro}\n<div class="bar">\n<input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">\n'
+    main = (f'{status_seg(p)}\n{intro}\n<div class="bar">\n<input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">\n'
             '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n'
             '<button id="recite" type="button">🎙 تسميع</button>\n' + abtn + DEL_BTN +
             '<span class="count" id="count" data-unit="بيتًا"></span>\n</div>\n' + apanel
             + RECITE_PANEL.format(pages=f'https://v4pv92ds4d-oss.github.io/mahfuzati/{p["slug"]}.html') + '\n' + DEL_BAR + err_bar(p)
             + f'<div class="poem">\n' + "\n".join(rows) + '\n</div>\n'
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
-    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS + ajs + ERR_LIB + ERR_JS + DEL_JS, RECITE_CSS + (AUDIO_CSS if ajs else "") + ERR_CSS + DEL_CSS)
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS + ajs + ERR_LIB + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS, RECITE_CSS + (AUDIO_CSS if ajs else "") + ERR_CSS + DEL_CSS + ST_CSS)
 
 def story_page(p, site):
-    header = (f'<p class="crumb"><a href="index.html#{p.get("status","learning")}">← {esc(site["title"])}</a></p>\n'
+    header = (f'<p class="crumb"><a href="index.html#{status_of(p)}">← {esc(site["title"])}</a></p>\n'
               f'<h1>{esc(p["title"])}</h1>\n<p>{p.get("subtitle","")}</p>\n'
               f'<div class="first"><span>{esc(p.get("first",""))}</span></div>')
     out = []
@@ -619,18 +664,16 @@ def story_page(p, site):
                 else:
                     rows.append(f'<div class="v" id="v{si}-{i}" data-k="{key(v["s"])}"><span class="num">{ar(i)}</span><span class="s">{esc(v["s"])}</span><span class="a">{esc(v["a"])}</span><span></span></div>')
             out.append('<div class="poem">' + "\n".join(rows) + '</div>')
-    main = ('<div class="bar">\n<input id="q" type="search" placeholder="ابحث في النص والشرح" aria-label="بحث">\n'
+    main = (status_seg(p) + '\n<div class="bar">\n<input id="q" type="search" placeholder="ابحث في النص والشرح" aria-label="بحث">\n'
             '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n' + DEL_BTN +
             f'<span class="count" id="count" data-unit="{p.get("unit","جمل")}"></span>\n</div>\n' + DEL_BAR + err_bar(p, "البيت أو الجملة") + "\n".join(out)
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
-    return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main, ERR_LIB + ERR_JS + DEL_JS, ERR_CSS + DEL_CSS)
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main, ERR_LIB + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS, ERR_CSS + DEL_CSS + ST_CSS)
 
 def index_page(poems, site):
     header = f'<h1>{esc(site["title"])}</h1>\n<p>{esc(site["tagline"])}</p>'
     def card(p):
-        st = p.get("status", "learning")
         note = f'<div class="snote">{esc(p["status_note"])}</div>' if p.get("status_note") else ""
-        mv = (f'<button type="button" class="mv" data-slug="{p["slug"]}" aria-label="نقل إلى القسم الآخر"></button>')
         if p.get("kind") == "story":
             body = (f'<h2>{esc(p["title"])} <span class="cat">{esc(p.get("category",""))}</span></h2>'
                     f'<div class="who">{esc(p.get("poet",""))}</div>'
@@ -641,41 +684,37 @@ def index_page(poems, site):
             body = (f'<h2>{esc(p["title"])}</h2><div class="who">{esc(p.get("poet",""))}</div>'
                     f'<div class="first">{v0["s"]} … {v0["a"]}</div>'
                     f'<div class="info">{meta_line({**p,"poet":None})}</div>')
-        return (f'<div class="cardw" data-slug="{p["slug"]}" data-st="{st}"><a class="card" href="{p["slug"]}.html">{body}{note}</a>{mv}</div>')
+        return (f'<div class="cardw"><a class="card" href="{p["slug"]}.html">{body}{note}</a>{status_seg(p)}</div>')
     cards = "\n".join(card(p) for p in poems)
     main = ('<nav class="choose" id="choose">'
-            '<a class="door" href="#done"><span class="dt">المحفوظات</span><span class="dn" id="c-done"></span><span class="dd">ما أتممتُ حفظه</span></a>'
-            '<a class="door" href="#learning"><span class="dt">قيد الحفظ</span><span class="dn" id="c-learning"></span><span class="dd">ما أحفظه الآن أو في الخطة</span></a>'
+            + "".join(f'<a class="door" href="#{s}"><span class="dt">{name}</span><span class="dn" id="c-{s}"></span><span class="dd">{dd}</span></a>' for s, name, dd in STATUSES) +
             '<a class="door" href="errors.html"><span class="dt">أخطاء التسميع</span><span class="dn" id="c-err"></span><span class="dd">الأبيات التي أخطأت فيها وعدد المرات</span></a>'
             '</nav>\n'
             '<div class="view" id="view" hidden>'
             '<div class="tabs"><a href="#" class="back">← الصفحة الرئيسة</a>'
-            '<a href="#done" class="tab" data-t="done">المحفوظات <span id="n-done"></span></a>'
-            '<a href="#learning" class="tab" data-t="learning">قيد الحفظ <span id="n-learning"></span></a></div>'
+            + "".join(f'<a href="#{s}" class="tab" data-t="{s}">{name} <span id="n-{s}"></span></a>' for s, name, _ in STATUSES) + '</div>'
             '<div class="bar"><input id="q" type="search" placeholder="ابحث عن قصيدة أو شاعر أو قصة" aria-label="بحث">'
             '<span class="count" id="count" data-unit="صفحة"></span></div>\n'
-            '<div class="cards" id="done"></div><div class="cards" id="learning"></div>'
-            '<p class="foot">لنقل نص من قسم إلى آخر اضغط زرّ ⇄ في زاوية بطاقته، فيُحفظ النقل في هذا المتصفح. '
-            'ولتثبيت النقل لكل من يفتح الموقع قل لي في المحادثة: «انقل كذا إلى المحفوظات».</p></div>'
+            + "".join(f'<div class="cards" id="{s}"></div>' for s, _, _ in STATUSES) +
+            '<p class="foot">لنقل نص إلى خانة أخرى اضغط اسمها أسفل بطاقته أو في أعلى صفحته، فيُحفظ النقل في هذا الجهاز وحده. '
+            'ولتثبيت النقل لكل من يفتح الموقع قل لي في المحادثة: «انقل كذا إلى المحفوظ».</p></div>'
             '<div id="pool" hidden>' + cards + '</div>'
             '<div class="inst" id="inst" hidden><span class="it"></span>'
             '<button type="button" class="ib" hidden>ثبّت التطبيق</button><button type="button" class="ix" aria-label="إغلاق">×</button></div>')
-    return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات في قسمين، المحفوظ وما هو قيد الحفظ، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main, INDEX_JS + ERR_LIB + INDEX_ERR_JS, INDEX_CSS)
+    return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات في ثلاث خانات، المحفوظ وقيد الحفظ والمراجعة، يُنقل النص بينها بضغطة، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main, ERR_LIB + ST_LIB + INDEX_JS + INDEX_ERR_JS, ERR_CSS + ST_CSS + INDEX_CSS)
 
 INDEX_CSS = r"""
 .inst{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--lap);color:#f4ead2;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;font-size:15px;box-shadow:0 6px 24px #0005;max-width:620px;margin:0 auto}
 .inst[hidden]{display:none}.inst .it{flex:1}
 .inst .ib{font:700 15px "Noto Naskh Arabic",serif;background:#d4a94a;color:#13294b;border:0;border-radius:6px;padding:6px 14px;cursor:pointer}
 .inst .ix{background:none;border:0;color:#f1d58e;font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
-.cardw{position:relative}.cardw .card{height:100%}
-.mv{position:absolute;top:10px;left:10px;font:600 13px "Noto Naskh Arabic",serif;border:1px solid var(--rule);background:var(--bg);color:var(--mut);border-radius:4px;padding:2px 8px;cursor:pointer}
-.mv:hover{border-color:var(--gold);color:var(--gold)}
-.mv[data-moved]{border-color:var(--gold);color:var(--gold)}
+.cardw{display:flex;flex-direction:column}.cardw .card{flex:1;border-end-start-radius:0;border-end-end-radius:0}
+.cardw .seg{border-top:0;border-start-start-radius:0;border-start-end-radius:0}
+.cardw[hidden]{display:none}
 .snote{color:var(--gold);font-size:14px;margin-top:2px}
 .scount{font-size:16px;color:var(--mut);font-weight:400}
 .cards:empty::after{content:"لا شيء هنا بعد.";color:var(--mut)}
-.cardw h2{padding-left:118px}
-.choose{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin:30px 0 50px}
+.choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:30px 0 50px}
 .door{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;background:var(--row);border:1px solid var(--rule);border-top:4px double var(--gold);border-bottom:4px double var(--gold);border-radius:6px;padding:38px 20px}
 .door:hover,.door:focus-visible{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 7%,var(--row))}
 .door .dt{font:700 38px/1.3 Amiri,serif;color:var(--gold)}
@@ -685,30 +724,29 @@ INDEX_CSS = r"""
 .tabs a{text-decoration:none;font:600 16px "Noto Naskh Arabic",serif;padding:6px 14px;border-radius:4px;border:1px solid var(--rule);color:var(--ink)}
 .tabs a.on{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
 .tabs .back{border:0;color:var(--gold);padding-inline:0;margin-inline-end:auto}
+@media(max-width:700px){.choose{gap:12px;margin-top:20px}.door{padding:24px 8px;text-align:center}.door .dt{font-size:27px}.door .dn{font-size:19px}.door .dd{font-size:14px}
+ .tabs{gap:8px}.tabs .back{flex:0 0 100%}.tabs .tab{flex:1;padding:8px 2px;text-align:center;font-size:15px;white-space:nowrap}}
 """
 
 INDEX_JS = r"""<script>
-{const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);const K='mahfuzati-status';
-let ov={};try{ov=JSON.parse(localStorage.getItem(K)||'{}');}catch(_){}
+{const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const ws=[...document.querySelectorAll('.cardw')];
 const choose=document.getElementById('choose'),view=document.getElementById('view');
 const q=document.getElementById('q'),count=document.getElementById('count');
-function place(){ws.forEach(w=>{const def=w.dataset.st,st=ov[w.dataset.slug]||def;document.getElementById(st==='done'?'done':'learning').append(w);
-  const b=w.querySelector('.mv');b.textContent=st==='done'?'⇄ إلى قيد الحفظ':'⇄ إلى المحفوظات';if(st!==def)b.dataset.moved='';else delete b.dataset.moved;});
- ['done','learning'].forEach(id=>{const n=ar(document.getElementById(id).children.length);document.getElementById('n-'+id).textContent='('+n+')';document.getElementById('c-'+id).textContent=n+' نصًّا';});
+function place(){ws.forEach(w=>document.getElementById(ST.get(w.querySelector('.seg'))).append(w));
+ ST.ids.forEach(id=>{const n=document.getElementById(id).children.length;document.getElementById('n-'+id).textContent='('+ar(n)+')';document.getElementById('c-'+id).textContent=n?ERR.plural(n,'نص واحد','نصّان','نصوص','نصًّا','نص'):'لا نصوص';});
  filter();}
-function cur(){const h=location.hash.slice(1);return h==='done'||h==='learning'?h:null;}
+function cur(){const h=location.hash.slice(1);return ST.ids.includes(h)?h:null;}
 const N=s=>s.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 function filter(){const c=cur();if(!c)return;const box=document.getElementById(c),t=N(q.value.trim());let n=0,all=box.children.length;
- [...box.children].forEach(w=>{const ok=!t||N(w.textContent).includes(t);w.hidden=!ok;if(ok)n++;});
+ [...box.children].forEach(w=>{const ok=!t||N(w.querySelector('.card').textContent).includes(t);w.hidden=!ok;if(ok)n++;});
  count.textContent=n===all?ar(all)+' صفحة':ar(n)+' من '+ar(all);}
 function route(){const c=cur();choose.hidden=!!c;view.hidden=!c;
- ['done','learning'].forEach(id=>{document.getElementById(id).hidden=id!==c;});
+ ST.ids.forEach(id=>{document.getElementById(id).hidden=id!==c;});
  document.querySelectorAll('.tab').forEach(a=>a.classList.toggle('on',a.dataset.t===c));
  if(c){q.value='';filter();}window.scrollTo(0,0);}
 q.addEventListener('input',filter);
-ws.forEach(w=>w.querySelector('.mv').addEventListener('click',()=>{const def=w.dataset.st,c=ov[w.dataset.slug]||def,nx=c==='done'?'learning':'done';
- if(nx===def)delete ov[w.dataset.slug];else ov[w.dataset.slug]=nx;try{localStorage.setItem(K,JSON.stringify(ov));}catch(_){}place();}));
+document.addEventListener('statuschange',place);
 addEventListener('hashchange',route);place();route();}
 {const box=document.getElementById('inst'),KI='mahfuzati-inst',sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let seen=false;try{seen=!!localStorage.getItem(KI);}catch(_){}
