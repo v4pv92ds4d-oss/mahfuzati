@@ -169,9 +169,10 @@ const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const rows=[...document.querySelectorAll('[data-item]')];
 const idx=rows.map(r=>norm(r.textContent));
 const count=document.getElementById('count');const unit=count.dataset.unit;
-const setCount=n=>{count.textContent=n===rows.length?ar(rows.length)+' '+unit:ar(n)+' من '+ar(rows.length);};
-setCount(rows.length);
-document.getElementById('q').addEventListener('input',e=>{const t=norm(e.target.value.trim());let n=0;rows.forEach((r,i)=>{const ok=!t||idx[i].includes(t);r.hidden=!ok;if(ok)n++;});setCount(n);});
+const q=document.getElementById('q');
+function filter(){const t=norm(q.value.trim());let n=0,all=0;rows.forEach((r,i)=>{const ok=!t||idx[i].includes(t),live=!r.classList.contains('gone');r.hidden=!ok;if(live){all++;if(ok)n++;}});
+ count.textContent=n===all?ar(all)+' '+unit:ar(n)+' من '+ar(all);}
+filter();q.addEventListener('input',filter);document.addEventListener('verseschange',filter);
 const all=o=>rows.forEach(r=>{if(!r.hidden)r.open=o;});
 const oa=document.getElementById('openAll'),ca=document.getElementById('closeAll');
 if(oa){oa.addEventListener('click',()=>all(true));ca.addEventListener('click',()=>all(false));}
@@ -221,6 +222,11 @@ const ERR=(()=>{const K='mahfuzati-errors',ar=n=>String(n).replace(/\d/g,d=>'٠�
 let mem={};
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(K)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem;}};
 const save=d=>{mem=d;try{localStorage.setItem(K,JSON.stringify(d));return true;}catch(_){return false;}};
+// الأبيات المحذوفة من العرض: {slug: {مفتاح البيت: 1}}. view = الأخطاء بلا أبيات محذوفة، وأعدادها باقية في المخزن حتى تُسترجع
+const KD='mahfuzati-hidden';let memD={};
+const gone=()=>{try{const v=JSON.parse(localStorage.getItem(KD)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return memD;}};
+const saveGone=d=>{memD=d;try{localStorage.setItem(KD,JSON.stringify(d));return true;}catch(_){return false;}};
+const view=()=>{const d=load(),g=gone();Object.keys(g).forEach(s=>{if(!d[s])return;Object.keys(g[s]).forEach(k=>{delete d[s][k];});if(!Object.keys(d[s]).length)delete d[s];});return d;};
 const plural=(n,one,two,few,many,hundred)=>{const r=n%100;return n===1?one:n===2?two:ar(n)+' '+(r>=3&&r<=10?few:r>=11?many:hundred);};
 const errs=n=>n?plural(n,'خطأ واحد','خطآن','أخطاء','خطأً','خطأ'):'لا أخطاء';
 const sum=o=>Object.values(o||{}).reduce((t,r)=>t+r.n,0);
@@ -229,10 +235,10 @@ function toast(text,undo){if(!box){box=document.createElement('div');box.classNa
  box.textContent='';const t=document.createElement('span');t.textContent=text;box.append(t);
  if(undo){const b=document.createElement('button');b.type='button';b.textContent='تراجع';b.onclick=()=>{box.hidden=true;undo();};box.append(b);}
  box.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{box.hidden=true;},6000);}
-const watch=f=>{addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===null)f();});};
-return{ar,load,save,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
+const watch=f=>{addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KD||e.key===null)f();});};
+return{ar,load,save,gone,saveGone,view,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
 </script><script>
-{const f=()=>{document.getElementById('c-err').textContent=ERR.errs(ERR.all(ERR.load()));};f();ERR.watch(f);}
+{const f=()=>{document.getElementById('c-err').textContent=ERR.errs(ERR.all(ERR.view()));};f();ERR.watch(f);}
 </script>
 </body>
 </html>
