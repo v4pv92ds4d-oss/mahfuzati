@@ -143,6 +143,20 @@ body.reciting .b.cur summary{box-shadow:inset 0 0 0 2px var(--gold)}
 .toast{position:fixed;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;background:var(--lap);color:#f4ead2;border:1px solid var(--gold);border-radius:10px;padding:8px 16px;font-size:15.5px;box-shadow:0 6px 24px #0005}
 .toast button{font:700 15px "Noto Naskh Arabic",serif;background:none;border:0;color:#f1d58e;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 6px}
 @media print{.ebar,.toast,.num[data-e]::before{display:none}}
+
+.bar #trim[aria-pressed=true]{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 12px;padding:10px 14px;background:var(--row);border:1px solid var(--gold);border-radius:6px;font-size:15.5px}
+.tbar button{font:600 15px "Noto Naskh Arabic",serif;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer}
+body:not(.trimming) .gone{display:none}
+.dx{display:none}
+body.trimming :is(.mk,.nomk),body.trimming .v>span:empty{display:none}
+body.trimming .dx{display:grid;place-items:center;position:relative;width:26px;height:26px;padding:0;border:1.5px solid var(--err);border-radius:50%;background:none;color:var(--err);font:700 14px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.dx::after{content:"";position:absolute;inset:-9px}
+.dx:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+body.trimming .gone :is(.num,.s,.a,.t){opacity:.35}
+body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
+@media(max-width:700px){.dx{grid-column:3;grid-row:1/3}.desc .dx{grid-row:1}.v .dx{grid-column:1;grid-row:2}}
+@media print{.tbar,.gone,.dx{display:none!important}}
 </style>
 </head>
 <body>
@@ -161,9 +175,11 @@ body.reciting .b.cur summary{box-shadow:inset 0 0 0 2px var(--gold)}
 <button id="openAll" type="button">افتح الشروح كلها</button>
 <button id="closeAll" type="button">اطوِ الشروح كلها</button>
 <button id="recite" type="button">🎙 تسميع</button>
+<button id="trim" type="button" aria-pressed="false">✕ حذف أبيات</button>
 <span class="count" id="count" data-unit="بيتًا"></span>
 </div>
 <div class="rpanel" id="rpanel" hidden data-pages="https://v4pv92ds4d-oss.github.io/mahfuzati/imru-al-qays.html"><div>اضغط «ابدأ الكلام» وسمّع من حفظك: تظهر كل كلمة تنطقها صحيحة في موضعها، وتظهر الكلمة التي تتجاوزها بالأحمر. للبدء من بيت آخر اضغط على البيت. يعمل في Chrome وEdge وSafari، ويحتاج إلى اتصال بالإنترنت وإذن الميكروفون.</div><div class="rbtns"><button type="button" class="rstart pri">🎙 ابدأ الكلام</button><button type="button" class="rhint">اكشف البيت الحالي</button><button type="button" class="rskip">تجاوز كلمة</button><button type="button" class="rend">أنهِ وأظهر الملخص</button><button type="button" class="rreset">ابدأ من الأول</button></div><div class="rstat"></div><div class="rmsg" role="status"></div><div class="rheard"></div><div class="rsum" hidden></div></div>
+<div class="tbar" id="tbar" hidden><span>اضغط ✕ بجانب البيت لتحذفه من هذا الجهاز، و↩ لتسترجعه. أرقام الأبيات لا تتغير.</span><button type="button" id="untrim">استرجع المحذوف كله</button></div>
 <div class="ebar" id="ebar" data-slug="imru-al-qays"><span>اضغط رقم البيت كلما أخطأت في تسميعه.</span><a href="errors.html#imru-al-qays"></a></div>
 <div class="poem">
 <details class="b" id="b1" data-item data-k="b62ee81f"><summary><span class="num" title="">١</span><span class="s">قِفا نَبكِ مِن ذِكرَى حبيبٍ وَّمَنزِلِ</span><span class="a">بِ<span class="red">سَ</span>قطِ اللِّوَى بينَ الدَّخولِ فحَوْمَلِ</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><h4>شرح الزوزني</h4><p>قيل: خاطب صاحبيه، وقيل: بل خاطب واحدًا وأخرج الكلام مخرج الخطاب مع الاثنين؛ لأن العرب من عادتهم إجراء خطاب الاثنين على الواحد والجمع، ويجوز أن يكون المراد: قف قف، فإلحاق الألف أمارة على تكرير اللفظ، وقيل: أراد «قِفَن» على جهة التأكيد فقلب النون ألفًا. السِّقط: منقطع الرمل حيث يستدق من طرفه، وفيه ثلاث لغات: سَقط وسِقط وسُقط. اللوى: رمل يعوج ويلتوي. الدخول وحومل: موضعان.</p><p>يقول: قفا وأسعداني وأعيناني على البكاء عند تذكّري حبيبًا فارقته ومنزلًا خرجت منه، وذلك المنزل بمنقطع الرمل المعوج بين هذين الموضعين.</p><p class="src">الزوزني، شرح المعلقات السبع ص٣٥–٣٦</p><p><span class="tag z">رواية الزوزني</span> «بسِقطِ اللوى» بكسر السين.</p><details class="sub anb"><summary>شرح ابن الأنباري (كاملًا) ▾</summary><p class="sh">قِفَا نَبْكِ مِن ذِكْرَى حَبِيبٍ ومنْزلِ … بسِقْطِ الِّلوَى بين الدَّخُولِ فحَومَلِ</p><p>قفا: أمر. ونبك جوابه. ومن صلة نبك. بسقط من صلة نبك. قوله (قفا) في الاعتلال له ثلاثة أقوال: أحدهن: أن يكون خاطب رفيقا واحدا وثنى، لأن العرب تخاطب الواحد بخطاب الاثنين، فيقولون للرجل: قوما، واركبا. قال الله تبارك وتعالى مخاطبا لمالك خازن جهنم: (ألقِيَا في جَهنَّمَ كلَّ كفَّاٍ عنيدٍ)، فثنى وإنما يخاطب واحدا. وقال الشاعر:</p><p class="sh">فإنْ تزجراني يا ابن عفانَ انزَجرْ … وإن تَدَعاني أحمِ عرضاً ممنَّعا</p><p class="sh">أبيت على باب القوافي كأنَّما … أصادي بها سرباً من الوحش نُزَّعا</p><p>وأنشد الفراء:</p><p class="sh">فقلت لصاحبِي لا تحبسانا … بنَزْع أصوله واجتزَّ شيِحا</p><p>وأنشد الكسائي والفراء:</p><p class="sh">أبا واصل فأكسوهُما حلَّيهما … فإنَّكما أن تفعلا فتَيان</p><p class="sh">بما قامتا أو تَغلواكم فغالِيا … وإن ترَخُصا فهو الذي تُرِدَان</p><p>فقال: أبا واصل، ثم ثنى فقال: فإنكما. وقال امرؤ القيس:</p><p class="sh">خليليَّ قُوماً في عَطالة فانظرا … أناراً ترى من نحوما بين أم برقا</p><p>فقال: خليلي فثنى، ثم قال: أناراً ترى، فوحد. وأنشد الفراء:</p><p class="sh">خليليَّ مراً بي على أم جندب … لنقضيَ حاجاتِ الفؤاد المعذّبِ</p><p>ثم قال بعد:</p><p class="sh">ألم تَرَ أني كلما جئتُ طارقاً … وجدت بها طيباً وإن لم تَطَيَّبِ</p><p>والعلة في هذا أن أقل أعوان الرجل في إبله وماله اثنان، وأقل الرفقة ثلاث، فجرى كلام الرجل على ما قد ألف من خطابه لصاحبيه. والقول الثالث: أن يكون أراد قفن بالنون، فبدل اللف من النون، وجرى الوصل على الوقف، وأكثر ما يكون هذا في الوقف، وربما أجرى الوصل عليه. وكان الحجاج إذا أمر بقتل رجل قال: (يا حرسي اضربا عنقه!). قال أبو بكر: أراد اضربن، فأبدل الألف من النون. وقال الله عز وجل: (لنسفعاً بالناصية)، وقال في موضع آخر: (وليَكونا من الصَّاغرين) فالوقف عليهما لنسفعا وليكونا. وأنشد الفراء:</p><p class="sh">فمهما تشأ منه فزارةُ تُعطكم … ومهما تشأ منه فزارةُ تمنعا</p><p>أراد تمنعن. وأنشد الفراء:</p><p class="sh">فإنَّ لكَ الأيَّامَ رهنٌ بضربة … إذا شُبِرت لم تدر من أين تُسبَرا</p><p>أراد: تسبرن. وقال عمر بن أبي ربيعة:</p><p class="sh">وقمير بدا ابنَ خمس وعشري … نَ له قالت الفتاتان قوما</p><p>أراد: قومن. وأنشد الفراء:</p><p class="sh">يحسبه الجاهل ما لم يعلما … شَيخاً على كرسيه معمَّما</p><p>أراد: يعلمن. وقال الأعشى:</p><p class="sh">وصَلِّ على حِينِ العشيَّات والضُّحى … ولا تَحمَد المثرين واللهَ فأحمدا</p><p>أراد: فأحمدن. ويقال: إنما ثنى لأنه أراد: قف قف بتكرير الأمر، ثم جمعهما في لفظة واحدة. والدليل على إنه خاطب واحدا قوله: أعِنِّى على برقٍ أريك وميضَه ويقال: وقف الرجل في الموضع يقف وقوفا بغير ألف في الماضي، وكذلك وقفت وقفا للمساكين، ووقفت الدابة، وقف دابتك، لا تثبت الألف في شيء من هذا الباب الا في حرفين: أوقفت المرأة: جعلت لها وقفا وهو السوار من الذبل، وتكلم فلان بكلام ثم أوقف أي قطع الكلام. وفي شعر الطرماح.</p><p class="sh">فتطرَّبتُ للهوى ثم أوقف … تُ رضاً بالتقى وذو البِرِّ راضِ</p><p>واخبرنا أبو العباس عن سلمة عن الفراء قال: وقفت الدابة وأوقفتها. وقال: أوقفت عن الكسائي. وموضع (قفا) جزم بلام ساقطة، والتقدير لتقفا، فسقطت اللام والتاء لكثرة الاستعمال والأصل فيه بعد ذلك: اوقفا، فيجب أن تسقط الواو من الأمر بناء على سقوطها من المستقبل، فإذا سقطت الواو سقطت الألف التي من أجل سكونها دخلت فتصير قفا. وعلامة الجزم في قفا سقوط النون. وقوله: (نبك من ذكرى حبيب ومنزل) قال بعض أهل اللغة: نبك مجزوم على تأويل الأمر، وقال: التقدير قفا فلنبك، واحتج بقول الله عز وجل: (ذَرْهم يأكلوا ويتمتَّعوا)، قال: فمعناه ذرهم ليأكلوا. قال: وكذلك قوله عز وجل: (قل للذين آمنوا يغفروا) فمعناه فليغفروا. وقال آخرون: نبك مجزوم لأنه جواب جزاء مقدر، والتقدير: قفا أن تقفا نبك، كما تقول للرجل: اقصد فلاناً ينفعك، ومعناه أن تقصده ينفعك. وقال الفراء: الأمر لا جواب له في الحقيقة، وذلك أنك إذا قلت للرجل: أطع الله يدخلك الجنة التقدير: أطع الله أن تطعه يدخلك الجنة، لأنه لا يدخل الجنة بأمرك، إنما يدخل الجنة إذا أطاع الله تبارك وتعالى. يقال: بكى الرجل يبكى بكاء وبكى بالمد والقصر. قال شاعر:</p><p class="sh">بكت عينى وحق لها بُكاها … وما يغنى البكاء ولا العويلُ</p><p>ومن في صلة نبك. والذكرى خفض بمن. وهي مضافة إلى الحبيب. والمنزل نسق على الحبيب. وقوله: (بسقط اللوى)، سقط اللوى: منقطعه، وهو مسقطه. واللوى: حيث يسترق الرمل فتخرج منه إلى الجدد. يقال في مثل: (ألويتم فانزلوا). وقال أبو عبيدة: يقال في سقط الرمل وسقط النار وسقط الولد ثلاث لغات: سِقْط وسُقط وسَقط. وقال الرياشي: كان الأصمعي لا يعرف إلا السقط، وهو سقط الرملة مفتوحا. والباء فيها ثلاثة أوجه: إحداهن أن تكون في صلة المنزل، ويكون التقدير: من ذكرى حبيب ومنزل بسقط اللوى. والوجه الثاني: أن تكون صلة لنبك، على معنى نبك بسقط اللوى. والوجه الثالث: أن تكون الباء صلة لقفا، ويكون التقدير: قفا بسقط اللوى. أجاز النحويون: كل نكرمك طعامنا، على معنى كل طعامنا نكرمك. والسقط خفض بالباء، وهو مضاف إلى اللوى. واللوى لا يتبين فيه الإعراب لأنه مقصور معتل. والدخول وحومل وتوضح والمقراة: مواضع ما بين إمرة إلى أسود العين. وأسود العين: جبل. وقال ابن حبيب: هي منازل كلاب. ورواه الأصمعي: (بين الدخول وحومل). وقال: لا يقال: رأيتك بين زيد فعمرو. وقال الفراء: بين الدخول فحومل معناه بين اهل الدخول فحومل، معناه فأهل حومل، فلذلك جاز أن يكون المنسوق بالفاء. قال الشاعر:</p><p class="sh">قفا نسألٍْ منازل آلِ ليلى … فتُوضح بين حَومَل أو عُرادا</p><p>أراد: بين أهل حومل وبين أهل عراد. وقال الآخر:</p><p class="sh">لجارية بين السَّليل عُروقُها … وبين أبي الصَّهباء من آل خالدِ</p><p>جعل السليل أبا جامعا، وكذلك أبو الصهباء، فلهذا المعنى رد (بين) مع الاسم الثاني. وقال هشام بن معاوية: المعنى بسقط اللوى ما بين الدخول إلى حومل، فأسقط ما. قال أبو بكر: وهذا خطأ في قول الفراء، لأن (ما) حد بين الشيئين، فلا يجوز سقوطها. قال الفراء: من قال: شربنا ما زبالة فالثعلبية، على معنى: ما بين زبالة إلى الثعلبية لم يسقط (ما)، لأنها هي الحد بين الوضعين. وأنشد الفراء لبعض بني سليم:</p><p class="sh">يا أحسنَ الناسِ ما قَرْنا إلى قدمٍ … ولا حبالَ محبّ واصل تصلُ</p><p>أراد ما بين قرن إلى قدم. ولا يجوز إسقاط (ما) لأنها حد بينهما.</p><p class="src">ابن الأنباري، شرح القصائد السبع الطوال الجاهليات ص١٥–٢٠ (الشاملة ١٢٤٣٣٥)</p></details><details class="sub tab"><summary>شرح التبريزي (كاملًا) ▾</summary><p class="sh">قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبِ وَمَنْزِلِ … بِسُقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ</p><p>هو من الضرب الثاني من الطويل، والقافية متدارك. السقط: ما تساقط من الرمل، وفيه ثلاث لغات: سِقْط، وسَقْط، وسُقْطٌ. واللوى: حيث يسترق الرمل، فيخرج منه إلى الجدد. وقوله (قفا) فيه ثلاثة أقوال، أحدها: أن يكون خاطب رفيقين له. والثاني: أن يكون خاطب رفيقا واحدا فثنى؛ لأن العرب تخاطب الواحد مخاطبة الاثنين، قال الله تبارك وتعالى مخاطبا لمالك: (ألقيا في جَهَنَّمَ) وقال الشاعر:</p><p class="sh">فإن تَزْجُرَانِي يَا ابْنَ عَفَّانَ انْزَجِرْ … وَإِنْ تَدَعَانِي أَحْمِ عِرْضاً مُمَنَّعَا</p><p class="sh">أَبِيتُ عَلَى بَابِ القَوَافِي كَأَنَّمَا … أُصَادِي بِهَا سِرْباً مِنَ الوَحْشِ نُزَّعَا</p><p>وقال الآخر:</p><p class="sh">فَقُلْتُ لِصَاحِبي: لاَ تَحْبِسَانَا … بِنَزْعِ أُصُولِهِ وَاجْتَزَّ شِيحَا</p><p>والعلة في هذا أن أقل أعوان الرجل في إبله وماله اثنان، وأقل الرفقة ثلاثة، فجرى كلام الرجل على ما قد ألف من خطابه لصاحبه، قالوا: والدليل على ذلك إنه خاطب الواحد، والبصريون ينكرون هذا؛ لأنه إذا خاطب الواحد مخاطبته الاثنين وقع الإشكال. وذهب المبرد في قوله تعالى: (ألْقِيَا في جَهَنَّم) إلى إنه ثناه للتوكيد، معناه ألق ألق، وخالفه الزجاج فقال: ألقيا مخاطبة الملكين وكذلك (قفا) إنما هو مخاطبة صاحبيه. والقول الثالث: إنه أراد قفن بالنون فأبدل الألف من النون، وأجرى الوصل مجرى الوقف، وأكثر ما يكون هذا في الوقف. و (نبك) مجزوم لأنه جواب الأمر، والجيد أن يقال: نبك جواب شرك مقدَّر، كأن التقدير قفا أن تقفا نبك؛ لأن الأمر لا جواب له في الحقيقة. ألا ترى أنك إذا قلت للرجل (أطع الله يُدخلك الجنة) معناه أطع الله أن تطعه يُدخلك الجنة، لأنه لا يدخل الجنة بأمرك، إنما يدخلها إذا أطاع الله. و (ذكرى) والذكر واحد، وقوله: (من ذكرى) من تتعلق بنبك، وذكرى جر بمن، وهي مضافة إلى الحبيب. والمنزل: نسق على الحبيب، والباء من قوله: (بسقط اللوى) يجوز أن تتعلق بقفا وبنبك وبقوله منزل. وقوله: (بين الدخول فحومل) دخول: موضع، وحومل: موضع آخر. وكان الأصمعي يرويه (بين الدخول وحومل) ويقول: لا يقال المال بين زيد فعمرو، إنما يقال: بين زيد وعمرو، ومن رواه (فحومل) بالفاء يقول: أن الدخول موضع يشتمل على مواضع، وكذلك حومل، فلو قلت: عبد الله بين الدخول - تريد بين مواضع الدخول - تم الكلام، كما تقول: دورنا بين مصر، تريد بين أهل مصر؛ فعلى هذا عطف بالفاء، وأراد بين مواضع الدخول وبين مواضع حومل.</p><p class="src">التبريزي، شرح القصائد العشر ص٣–٤ (الشاملة ٣٧٤٨٨)</p></details><details class="sub qab"><summary>حواشي قباوة على مقدمة التبريزي (نسب امرئ القيس وخبر القصيدة) ▾</summary><p class="note">أرقام الحواشي تشير إلى مواضعها في متن التبريزي بتحقيق قباوة، ونصّ الشاملة أعلاه من طبعة أخرى فلا تظهر فيه هذه الأرقام. وقوله «من النحاس» و«من ابن الأنباري» بيانٌ لمصدر كل قطعة من شرح التبريزي.</p><p><b>ص١٩:</b> (١) سياقة النسب من ابن الأنباري.<br>(٢) المرار: ضرب من الشجر.<br>(٣) أي: امرؤ القيس. ويكنى أيضًا أبا وهب وأبا زيد. وقيل: اسمه حُنْدُج، ولقبه امرؤ القيس. الخزانة ١: ١٦٠.<br>(٤) رويت عن ابن الكلبي أخبار تفيد الشك في نسبة هذه القصيدة، أو بعضها، إلى امرئ القيس. فقد روى البطليوسي عنه أن أعراب كلب ينشدونها لابن خذام. وروى أبو أحمد العسكري، عن أبي حاتم، عن ابن الكلبي، أنه كان يقول: «سمعت رواة أعاريب كلب، وعلماءها، يذكرون أن أبياتًا من أول هذه القصيدة لابن خذام، وأن ابن خذام هذا أول من بكى في الديار». وروى ابن حزم عن ابن الكلبي أيضًا أن أعراب كلب كانوا إذا سئلوا: بماذا بكى ابن حمام الديار؟ أنشدوا خمسة أبيات متصلة من أول «قفا نبك من ذكرى حبيب ومنزل»، ويقولون: إن بقيتها لامرئ القيس. وابن خذام هو ابن حذام وابن حمام. انظر ديوان امرئ القيس ص ٣٦٧ وشرح ما يقع فيه التصحيف والتحريف ص ٢١١ وجمهرة أنساب العرب ص ٤٢٦ والخزانة ٢: ٢٣٤.</p><p class="src">فخر الدين قباوة (محقق)، حواشي <i>شرح القصائد العشر</i> للخطيب التبريزي، ص١٩ (من صور نسختك).</p></details><details class="sub qab"><summary>حواشي قباوة على شرح التبريزي ▾</summary><p class="note">أرقام الحواشي تشير إلى مواضعها في متن التبريزي بتحقيق قباوة، ونصّ الشاملة أعلاه من طبعة أخرى فلا تظهر فيه هذه الأرقام. وقوله «من النحاس» و«من ابن الأنباري» بيانٌ لمصدر كل قطعة من شرح التبريزي.</p><p><b>ص٢٠:</b> (١) من النحاس.<br>(٢) من ابن الأنباري حتى «من خطابه لصاحبيه».<br>(٣) الآية ٢٤ من سورة ق.<br>(٤) سويد بن كراع العكلي. ابن الأنباري ص ١٦ والبيان والتبيين ٢: ١٢ وشرح شواهد الشافية ص ٤٨٣ والشعر والشعراء ص ٦١٦ و٢٣ والأغاني ١١: ١٢٣ والسمط ص ٩٤٣ واللسان (جزز). وابن عفان هو سعيد بن عثمان بن عفان. وأصادي: أخاتل وأداجي. والنزع: جمع نزوع، وهو النافر.<br>(٥) مضرس بن ربعي الأسدي، وقيل يزيد بن الطثرية. ابن الأنباري ص ١٦ واللسان والتاج (جزز) وشرح شواهد الشافية ص ٤٨١–٤٨٤. والشيح: نبت سهلي له رائحة طيبة.</p><p><b>ص٢١:</b> (١) من النحاس حتى «مخاطبة صاحبيه».<br>(٢) وهو البيت ٧١ من هذه القصيدة.<br>(٣) النحاس: للملكين.<br>(٤) من ابن الأنباري حتى «موضع آخر».</p><p><b>ص٢٢:</b> (١) بقية الشرح من النحاس.<br>(٢) كذا، ومثله في النحاس. والصواب «وبين».</p><p class="src">فخر الدين قباوة (محقق)، حواشي <i>شرح القصائد العشر</i> للخطيب التبريزي، ص٢٠–٢٢ (من صور نسختك).</p></details></div></details>
@@ -254,9 +270,10 @@ const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const rows=[...document.querySelectorAll('[data-item]')];
 const idx=rows.map(r=>norm(r.textContent));
 const count=document.getElementById('count');const unit=count.dataset.unit;
-const setCount=n=>{count.textContent=n===rows.length?ar(rows.length)+' '+unit:ar(n)+' من '+ar(rows.length);};
-setCount(rows.length);
-document.getElementById('q').addEventListener('input',e=>{const t=norm(e.target.value.trim());let n=0;rows.forEach((r,i)=>{const ok=!t||idx[i].includes(t);r.hidden=!ok;if(ok)n++;});setCount(n);});
+const q=document.getElementById('q');
+function filter(){const t=norm(q.value.trim());let n=0,all=0;rows.forEach((r,i)=>{const ok=!t||idx[i].includes(t),live=!r.classList.contains('gone');r.hidden=!ok;if(live){all++;if(ok)n++;}});
+ count.textContent=n===all?ar(all)+' '+unit:ar(n)+' من '+ar(all);}
+filter();q.addEventListener('input',filter);document.addEventListener('verseschange',filter);
 const all=o=>rows.forEach(r=>{if(!r.hidden)r.open=o;});
 const oa=document.getElementById('openAll'),ca=document.getElementById('closeAll');
 if(oa){oa.addEventListener('click',()=>all(true));ca.addEventListener('click',()=>all(false));}
@@ -278,12 +295,16 @@ const N=s=>s.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ؤ/
 const verses=[...document.querySelectorAll('.poem details.b')];
 let W=[],built=false;
 function build(){if(built)return;built=true;
- verses.forEach((d,vi)=>{const lab=d.querySelector('.num').textContent.trim();d.dataset.v=vi;
+ verses.forEach((d,vi)=>{if(d.classList.contains('gone'))return;const lab=d.querySelector('.num').textContent.trim();d.dataset.v=vi;
   d.querySelectorAll('summary .s, summary .a').forEach(el=>{el.dataset.orig=el.innerHTML;
    const parts=el.textContent.split(/(\s+)/);el.textContent='';
    parts.forEach(t=>{if(!t.trim()){el.append(t);return;}const n=N(t);if(!n){el.append(t);return;}
     const sp=document.createElement('span');sp.className='w';sp.textContent=t;sp.dataset.i=W.length;el.append(sp);
     W.push({n,t,el:sp,v:vi,lab});});});});}
+// بعد حذف بيت أو استرجاعه يُعاد بناء الكلمات عند التسميع التالي، فلا يُطلب بيت محذوف
+document.addEventListener('verseschange',()=>{if(!built)return;if(document.body.classList.contains('reciting'))exit();
+ verses.forEach(d=>d.querySelectorAll('[data-orig]').forEach(el=>{el.innerHTML=el.dataset.orig;delete el.dataset.orig;}));
+ W=[];built=false;base={p:0,m:new Map(),x:[]};cur=clone(base);hints.clear();heard='';$('.rsum').hidden=true;});
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];
  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
 const strip=x=>x.replace(/^(و|ف)(?=..)/,'').replace(/^ال(?=..)/,'');
@@ -342,6 +363,11 @@ const ERR=(()=>{const K='mahfuzati-errors',ar=n=>String(n).replace(/\d/g,d=>'٠�
 let mem={};
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(K)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem;}};
 const save=d=>{mem=d;try{localStorage.setItem(K,JSON.stringify(d));return true;}catch(_){return false;}};
+// الأبيات المحذوفة من العرض: {slug: {مفتاح البيت: 1}}. view = الأخطاء بلا أبيات محذوفة، وأعدادها باقية في المخزن حتى تُسترجع
+const KD='mahfuzati-hidden';let memD={};
+const gone=()=>{try{const v=JSON.parse(localStorage.getItem(KD)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return memD;}};
+const saveGone=d=>{memD=d;try{localStorage.setItem(KD,JSON.stringify(d));return true;}catch(_){return false;}};
+const view=()=>{const d=load(),g=gone();Object.keys(g).forEach(s=>{if(!d[s])return;Object.keys(g[s]).forEach(k=>{delete d[s][k];});if(!Object.keys(d[s]).length)delete d[s];});return d;};
 const plural=(n,one,two,few,many,hundred)=>{const r=n%100;return n===1?one:n===2?two:ar(n)+' '+(r>=3&&r<=10?few:r>=11?many:hundred);};
 const errs=n=>n?plural(n,'خطأ واحد','خطآن','أخطاء','خطأً','خطأ'):'لا أخطاء';
 const sum=o=>Object.values(o||{}).reduce((t,r)=>t+r.n,0);
@@ -350,15 +376,15 @@ function toast(text,undo){if(!box){box=document.createElement('div');box.classNa
  box.textContent='';const t=document.createElement('span');t.textContent=text;box.append(t);
  if(undo){const b=document.createElement('button');b.type='button';b.textContent='تراجع';b.onclick=()=>{box.hidden=true;undo();};box.append(b);}
  box.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{box.hidden=true;},6000);}
-const watch=f=>{addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===null)f();});};
-return{ar,load,save,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
+const watch=f=>{addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KD||e.key===null)f();});};
+return{ar,load,save,gone,saveGone,view,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
 </script><script>
 {const bar=document.getElementById('ebar'),slug=bar.dataset.slug,link=bar.querySelector('a');
 const rows=[...document.querySelectorAll('[data-k]')].map((el,o)=>{const num=el.querySelector('.num'),t=c=>{const x=el.querySelector(c);return x?x.textContent.trim():'';};
  return{el,num,k:el.dataset.k,snap:{s:t('.s')||t('.t'),a:t('.a'),l:num.textContent.trim(),w:el.dataset.w||'البيت',i:el.id,o}};});
 function paint(){const m=ERR.load()[slug]||{};rows.forEach(r=>{const n=(m[r.k]||{}).n||0;if(n)r.num.dataset.e=ERR.ar(n);else delete r.num.dataset.e;
   r.num.setAttribute('aria-label',r.snap.w+' '+r.snap.l+'، '+ERR.errs(n)+'. اضغط لإضافة خطأ');});
- const t=ERR.sum(m);link.textContent='أخطاء هذه الصفحة: '+(t?ERR.ar(t):'لا شيء');}
+ const t=ERR.sum(ERR.view()[slug]);link.textContent='أخطاء هذه الصفحة: '+(t?ERR.ar(t):'لا شيء');}
 function add(r,by){const d=ERR.load(),m=d[slug]||(d[slug]={}),n=Math.max(0,((m[r.k]||{}).n||0)+by);
  if(n)m[r.k]={...r.snap,n};else delete m[r.k];if(!Object.keys(m).length)delete d[slug];
  const ok=ERR.save(d);paint();return[n,ok];}
@@ -369,6 +395,26 @@ rows.forEach(r=>{r.num.setAttribute('role','button');r.num.tabIndex=0;
  r.num.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(document.body.classList.contains('listening')){e.preventDefault();r.num.click();}else hit(e);});
  r.num.addEventListener('keyup',e=>{if(e.key===' ')e.preventDefault();});});
 {const d=ERR.load(),m=d[slug];if(m){let ch=false;rows.forEach(r=>{const x=m[r.k];if(x&&Object.keys(r.snap).some(k=>x[k]!==r.snap[k])){Object.assign(x,r.snap);ch=true;}});if(ch)ERR.save(d);}}
+paint();ERR.watch(paint);document.addEventListener('verseschange',paint);}
+</script><script>
+{const slug=document.getElementById('ebar').dataset.slug,btn=document.getElementById('trim'),bar=document.getElementById('tbar'),back=document.getElementById('untrim');
+const rows=[...document.querySelectorAll('[data-k]')].map(el=>{const b=document.createElement('button');b.type='button';b.className='dx';(el.querySelector('summary')||el).append(b);
+ const r={el,b,k:el.dataset.k,name:(el.dataset.w||'البيت')+' '+el.querySelector('.num').textContent.trim()};
+ b.onclick=e=>{e.preventDefault();e.stopPropagation();set([r],!el.classList.contains('gone'));};return r;});
+const on=()=>document.body.classList.contains('trimming');
+function paint(){const g=ERR.gone()[slug]||{};let n=0,ch=false;
+ rows.forEach(r=>{const x=!!g[r.k];if(x)n++;if(r.el.classList.contains('gone')!==x){r.el.classList.toggle('gone',x);ch=true;}
+  r.b.textContent=x?'↩':'✕';r.b.setAttribute('aria-label',(x?'استرجع ':'احذف ')+r.name);});
+ btn.textContent=on()?'✓ تم':'✕ حذف أبيات'+(n?' (المحذوف '+ERR.ar(n)+')':'');btn.setAttribute('aria-pressed',on());bar.hidden=!on();back.hidden=!n;
+ if(ch)document.dispatchEvent(new Event('verseschange'));}
+function set(rs,x){const d=ERR.gone(),m=d[slug]||(d[slug]={});rs.forEach(r=>{if(x)m[r.k]=1;else delete m[r.k];});if(!Object.keys(m).length)delete d[slug];
+ const ok=ERR.saveGone(d);paint();
+ ERR.toast((x?'حُذف ':'استُرجع ')+(rs.length>1?'المحذوف كله':rs[0].name)+(ok?'':' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>set(rs,!x));}
+function mode(v){if(v)[['reciting','recite'],['listening','listen']].forEach(([c,id])=>{if(document.body.classList.contains(c))document.getElementById(id).click();});
+ document.body.classList.toggle('trimming',v);paint();}
+btn.onclick=()=>mode(!on());
+back.onclick=()=>{const rs=rows.filter(r=>r.el.classList.contains('gone'));if(rs.length)set(rs,false);};
+['recite','listen'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(on())mode(false);});});
 paint();ERR.watch(paint);}
 </script>
 </body>
