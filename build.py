@@ -112,9 +112,10 @@ const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const rows=[...document.querySelectorAll('[data-item]')];
 const idx=rows.map(r=>norm(r.textContent));
 const count=document.getElementById('count');const unit=count.dataset.unit;
-const setCount=n=>{count.textContent=n===rows.length?ar(rows.length)+' '+unit:ar(n)+' من '+ar(rows.length);};
-setCount(rows.length);
-document.getElementById('q').addEventListener('input',e=>{const t=norm(e.target.value.trim());let n=0;rows.forEach((r,i)=>{const ok=!t||idx[i].includes(t);r.hidden=!ok;if(ok)n++;});setCount(n);});
+const q=document.getElementById('q');
+function filter(){const t=norm(q.value.trim());let n=0,all=0;rows.forEach((r,i)=>{const ok=!t||idx[i].includes(t),live=!r.classList.contains('gone');r.hidden=!ok;if(live){all++;if(ok)n++;}});
+ count.textContent=n===all?ar(all)+' '+unit:ar(n)+' من '+ar(all);}
+filter();q.addEventListener('input',filter);document.addEventListener('verseschange',filter);
 const all=o=>rows.forEach(r=>{if(!r.hidden)r.open=o;});
 const oa=document.getElementById('openAll'),ca=document.getElementById('closeAll');
 if(oa){oa.addEventListener('click',()=>all(true));ca.addEventListener('click',()=>all(false));}
@@ -155,12 +156,16 @@ const N=s=>s.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ؤ/
 const verses=[...document.querySelectorAll('.poem details.b')];
 let W=[],built=false;
 function build(){if(built)return;built=true;
- verses.forEach((d,vi)=>{const lab=d.querySelector('.num').textContent.trim();d.dataset.v=vi;
+ verses.forEach((d,vi)=>{if(d.classList.contains('gone'))return;const lab=d.querySelector('.num').textContent.trim();d.dataset.v=vi;
   d.querySelectorAll('summary .s, summary .a').forEach(el=>{el.dataset.orig=el.innerHTML;
    const parts=el.textContent.split(/(\s+)/);el.textContent='';
    parts.forEach(t=>{if(!t.trim()){el.append(t);return;}const n=N(t);if(!n){el.append(t);return;}
     const sp=document.createElement('span');sp.className='w';sp.textContent=t;sp.dataset.i=W.length;el.append(sp);
     W.push({n,t,el:sp,v:vi,lab});});});});}
+// بعد حذف بيت أو استرجاعه يُعاد بناء الكلمات عند التسميع التالي، فلا يُطلب بيت محذوف
+document.addEventListener('verseschange',()=>{if(!built)return;if(document.body.classList.contains('reciting'))exit();
+ verses.forEach(d=>d.querySelectorAll('[data-orig]').forEach(el=>{el.innerHTML=el.dataset.orig;delete el.dataset.orig;}));
+ W=[];built=false;base={p:0,m:new Map(),x:[]};cur=clone(base);hints.clear();heard='';$('.rsum').hidden=true;});
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];
  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
 const strip=x=>x.replace(/^(و|ف)(?=..)/,'').replace(/^ال(?=..)/,'');
@@ -318,9 +323,12 @@ AUDIO_JS = r"""<script>
 {const P=document.getElementById('apanel'),B=document.getElementById('listen');
 if(P&&B){const T=JSON.parse(document.getElementById('atimes').textContent),ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const $=c=>P.querySelector(c),fromS=$('.afrom'),toS=$('.ato'),repV=$('.arepv'),repR=$('.arepr'),rate=$('.arate'),play=$('.aplay'),msg=$('.amsg'),bar=$('.aprog i'),follow=$('.afollow');
-const V=Object.keys(T).map(Number).sort((a,b)=>a-b).map(i=>{const d=document.getElementById('b'+i);d.classList.add('timed');return{i,d,t:T[i],lab:d.querySelector('.num').textContent.trim(),s:d.querySelector('.s').textContent.trim()};});
-V.forEach((v,k)=>{const o=n=>{const e=document.createElement('option');e.value=k;e.textContent=v.lab+' · '+v.s.split(/\s+/).slice(0,3).join(' ');return e;};fromS.append(o());toS.append(o());});
-toS.value=V.length-1;
+const ALL=Object.keys(T).map(Number).sort((a,b)=>a-b).map(i=>{const d=document.getElementById('b'+i);d.classList.add('timed');return{i,d,t:T[i],lab:d.querySelector('.num').textContent.trim(),s:d.querySelector('.s').textContent.trim()};});
+let V=[];
+function fill(){V=ALL.filter(v=>!v.d.classList.contains('gone'));fromS.textContent=toS.textContent='';
+ V.forEach((v,k)=>{const o=()=>{const e=document.createElement('option');e.value=k;e.textContent=v.lab+' · '+v.s.split(/\s+/).slice(0,3).join(' ');return e;};fromS.append(o());toS.append(o());});
+ toS.value=V.length-1;}
+fill();
 const au=new Audio();au.preload='auto';let loaded=null,cur=-1,rv=0,rr=0,timer=0,url='';
 function sel(){let a=+fromS.value,b=+toS.value;if(b<a){[a,b]=[b,a];}return[a,b];}
 function mark(){const[a,b]=sel();V.forEach((v,k)=>v.d.classList.toggle('inrange',k>=a&&k<=b));}
@@ -338,7 +346,7 @@ function step(){if(cur<0||au.paused)return;const t=au.currentTime,v=V[cur],[a,b]
  const nr=+repR.value;if(nr===0||rr+1<nr){rr++;seek(a);return;}
  stop(true);}
 function tick(){step();if(!au.paused)timer=requestAnimationFrame(tick);}
-async function start(k){try{await load();}catch(e){msg.textContent='تعذّر تحميل التسجيل. تأكد من الاتصال بالإنترنت عند أول تشغيل.';return;}
+async function start(k){if(!V.length)return;try{await load();}catch(e){msg.textContent='تعذّر تحميل التسجيل. تأكد من الاتصال بالإنترنت عند أول تشغيل.';return;}
  au.playbackRate=+rate.value;if(k!=null){rv=0;rr=0;seek(k);}else if(cur<0){rv=0;rr=0;seek(sel()[0]);}
  try{await au.play();}catch(e){msg.textContent='اضغط «تشغيل» مرة أخرى.';return;}play.textContent='⏸ إيقاف مؤقت';cancelAnimationFrame(timer);timer=requestAnimationFrame(tick);}
 function pause(){au.pause();play.textContent='▶ متابعة';}
@@ -351,10 +359,11 @@ $('.aprev').onclick=()=>{const[a]=sel();const k=Math.max((cur<0?a+1:cur)-1,a);rv
 rate.onchange=()=>{au.playbackRate=+rate.value;};
 [fromS,toS].forEach(s=>s.onchange=()=>{mark();const[a,b]=sel();if(cur>=0&&(cur<a||cur>b)){rv=0;rr=0;if(!au.paused)seek(a);else cur=-1;}stat();});
 [repV,repR].forEach(s=>s.onchange=stat);
-V.forEach((v,k)=>v.d.querySelector('.num').addEventListener('click',e=>{if(P.hidden)return;e.preventDefault();e.stopPropagation();
+ALL.forEach(v=>v.d.querySelector('.num').addEventListener('click',e=>{const k=V.indexOf(v);if(P.hidden||k<0)return;e.preventDefault();e.stopPropagation();
  if(+toS.value<k)toS.value=V.length-1;fromS.value=k;mark();rv=0;rr=0;start(k);}));
 B.onclick=()=>{P.hidden=!P.hidden;document.body.classList.toggle('listening',!P.hidden);B.classList.toggle('on',!P.hidden);
  if(P.hidden){stop();V.forEach(v=>v.d.classList.remove('inrange','playing'));}else{mark();const rp=document.getElementById('rpanel'),rb=document.getElementById('recite');if(rp&&!rp.hidden&&rb)rb.click();}};
+document.addEventListener('verseschange',()=>{stop();cur=-1;rv=rr=0;ALL.forEach(v=>v.d.classList.remove('inrange','playing'));fill();if(!P.hidden)mark();});
 if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('play',()=>start());navigator.mediaSession.setActionHandler('pause',pause);
  navigator.mediaSession.setActionHandler('nexttrack',()=>$('.anext').click());navigator.mediaSession.setActionHandler('previoustrack',()=>$('.aprev').click());}
 }}
@@ -402,6 +411,11 @@ const ERR=(()=>{const K='mahfuzati-errors',ar=n=>String(n).replace(/\d/g,d=>'٠�
 let mem={};
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(K)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem;}};
 const save=d=>{mem=d;try{localStorage.setItem(K,JSON.stringify(d));return true;}catch(_){return false;}};
+// الأبيات المحذوفة من العرض: {slug: {مفتاح البيت: 1}}. view = الأخطاء بلا أبيات محذوفة، وأعدادها باقية في المخزن حتى تُسترجع
+const KD='mahfuzati-hidden';let memD={};
+const gone=()=>{try{const v=JSON.parse(localStorage.getItem(KD)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return memD;}};
+const saveGone=d=>{memD=d;try{localStorage.setItem(KD,JSON.stringify(d));return true;}catch(_){return false;}};
+const view=()=>{const d=load(),g=gone();Object.keys(g).forEach(s=>{if(!d[s])return;Object.keys(g[s]).forEach(k=>{delete d[s][k];});if(!Object.keys(d[s]).length)delete d[s];});return d;};
 const plural=(n,one,two,few,many,hundred)=>{const r=n%100;return n===1?one:n===2?two:ar(n)+' '+(r>=3&&r<=10?few:r>=11?many:hundred);};
 const errs=n=>n?plural(n,'خطأ واحد','خطآن','أخطاء','خطأً','خطأ'):'لا أخطاء';
 const sum=o=>Object.values(o||{}).reduce((t,r)=>t+r.n,0);
@@ -410,8 +424,8 @@ function toast(text,undo){if(!box){box=document.createElement('div');box.classNa
  box.textContent='';const t=document.createElement('span');t.textContent=text;box.append(t);
  if(undo){const b=document.createElement('button');b.type='button';b.textContent='تراجع';b.onclick=()=>{box.hidden=true;undo();};box.append(b);}
  box.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{box.hidden=true;},6000);}
-const watch=f=>{addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===null)f();});};
-return{ar,load,save,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
+const watch=f=>{addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KD||e.key===null)f();});};
+return{ar,load,save,gone,saveGone,view,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
 </script>"""
 
 ERR_JS = r"""<script>
@@ -420,7 +434,7 @@ const rows=[...document.querySelectorAll('[data-k]')].map((el,o)=>{const num=el.
  return{el,num,k:el.dataset.k,snap:{s:t('.s')||t('.t'),a:t('.a'),l:num.textContent.trim(),w:el.dataset.w||'البيت',i:el.id,o}};});
 function paint(){const m=ERR.load()[slug]||{};rows.forEach(r=>{const n=(m[r.k]||{}).n||0;if(n)r.num.dataset.e=ERR.ar(n);else delete r.num.dataset.e;
   r.num.setAttribute('aria-label',r.snap.w+' '+r.snap.l+'، '+ERR.errs(n)+'. اضغط لإضافة خطأ');});
- const t=ERR.sum(m);link.textContent='أخطاء هذه الصفحة: '+(t?ERR.ar(t):'لا شيء');}
+ const t=ERR.sum(ERR.view()[slug]);link.textContent='أخطاء هذه الصفحة: '+(t?ERR.ar(t):'لا شيء');}
 function add(r,by){const d=ERR.load(),m=d[slug]||(d[slug]={}),n=Math.max(0,((m[r.k]||{}).n||0)+by);
  if(n)m[r.k]={...r.snap,n};else delete m[r.k];if(!Object.keys(m).length)delete d[slug];
  const ok=ERR.save(d);paint();return[n,ok];}
@@ -431,12 +445,55 @@ rows.forEach(r=>{r.num.setAttribute('role','button');r.num.tabIndex=0;
  r.num.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(document.body.classList.contains('listening')){e.preventDefault();r.num.click();}else hit(e);});
  r.num.addEventListener('keyup',e=>{if(e.key===' ')e.preventDefault();});});
 {const d=ERR.load(),m=d[slug];if(m){let ch=false;rows.forEach(r=>{const x=m[r.k];if(x&&Object.keys(r.snap).some(k=>x[k]!==r.snap[k])){Object.assign(x,r.snap);ch=true;}});if(ch)ERR.save(d);}}
-paint();ERR.watch(paint);}
+paint();ERR.watch(paint);document.addEventListener('verseschange',paint);}
 </script>"""
 
 def err_bar(p, what="البيت"):
     return (f'<div class="ebar" id="ebar" data-slug="{p["slug"]}"><span>اضغط رقم {what} كلما أخطأت في تسميعه.</span>'
             f'<a href="errors.html#{p["slug"]}"></a></div>\n')
+
+# حذف البيت: زر «حذف أبيات» يفتح وضعًا يصير فيه موضع ▾ في كل بيت زرَّ ✕ (في الخانة نفسها، فلا يتغير عرض البيت ولا خطه).
+# الحذف إخفاء في هذا الجهاز (localStorage، المفتاح mahfuzati-hidden) لا من data/، والبيت المحذوف يظهر باهتًا في الوضع نفسه وزره ↩ للاسترجاع.
+# عند كل تغيير يُطلق الحدث verseschange فيتبعه البحث والعدّاد والتسميع والاستماع وعدّاد الأخطاء.
+DEL_BTN = '<button id="trim" type="button" aria-pressed="false">✕ حذف أبيات</button>\n'
+DEL_BAR = ('<div class="tbar" id="tbar" hidden><span>اضغط ✕ بجانب البيت لتحذفه من هذا الجهاز، و↩ لتسترجعه. أرقام الأبيات لا تتغير.</span>'
+           '<button type="button" id="untrim">استرجع المحذوف كله</button></div>\n')
+DEL_CSS = r"""
+.bar #trim[aria-pressed=true]{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 12px;padding:10px 14px;background:var(--row);border:1px solid var(--gold);border-radius:6px;font-size:15.5px}
+.tbar button{font:600 15px "Noto Naskh Arabic",serif;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer}
+body:not(.trimming) .gone{display:none}
+.dx{display:none}
+body.trimming :is(.mk,.nomk),body.trimming .v>span:empty{display:none}
+body.trimming .dx{display:grid;place-items:center;position:relative;width:26px;height:26px;padding:0;border:1.5px solid var(--err);border-radius:50%;background:none;color:var(--err);font:700 14px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.dx::after{content:"";position:absolute;inset:-9px}
+.dx:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+body.trimming .gone :is(.num,.s,.a,.t){opacity:.35}
+body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
+@media(max-width:700px){.dx{grid-column:3;grid-row:1/3}.desc .dx{grid-row:1}.v .dx{grid-column:1;grid-row:2}}
+@media print{.tbar,.gone,.dx{display:none!important}}
+"""
+DEL_JS = r"""<script>
+{const slug=document.getElementById('ebar').dataset.slug,btn=document.getElementById('trim'),bar=document.getElementById('tbar'),back=document.getElementById('untrim');
+const rows=[...document.querySelectorAll('[data-k]')].map(el=>{const b=document.createElement('button');b.type='button';b.className='dx';(el.querySelector('summary')||el).append(b);
+ const r={el,b,k:el.dataset.k,name:(el.dataset.w||'البيت')+' '+el.querySelector('.num').textContent.trim()};
+ b.onclick=e=>{e.preventDefault();e.stopPropagation();set([r],!el.classList.contains('gone'));};return r;});
+const on=()=>document.body.classList.contains('trimming');
+function paint(){const g=ERR.gone()[slug]||{};let n=0,ch=false;
+ rows.forEach(r=>{const x=!!g[r.k];if(x)n++;if(r.el.classList.contains('gone')!==x){r.el.classList.toggle('gone',x);ch=true;}
+  r.b.textContent=x?'↩':'✕';r.b.setAttribute('aria-label',(x?'استرجع ':'احذف ')+r.name);});
+ btn.textContent=on()?'✓ تم':'✕ حذف أبيات'+(n?' (المحذوف '+ERR.ar(n)+')':'');btn.setAttribute('aria-pressed',on());bar.hidden=!on();back.hidden=!n;
+ if(ch)document.dispatchEvent(new Event('verseschange'));}
+function set(rs,x){const d=ERR.gone(),m=d[slug]||(d[slug]={});rs.forEach(r=>{if(x)m[r.k]=1;else delete m[r.k];});if(!Object.keys(m).length)delete d[slug];
+ const ok=ERR.saveGone(d);paint();
+ ERR.toast((x?'حُذف ':'استُرجع ')+(rs.length>1?'المحذوف كله':rs[0].name)+(ok?'':' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>set(rs,!x));}
+function mode(v){if(v)[['reciting','recite'],['listening','listen']].forEach(([c,id])=>{if(document.body.classList.contains(c))document.getElementById(id).click();});
+ document.body.classList.toggle('trimming',v);paint();}
+btn.onclick=()=>mode(!on());
+back.onclick=()=>{const rs=rows.filter(r=>r.el.classList.contains('gone'));if(rs.length)set(rs,false);};
+['recite','listen'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(on())mode(false);});});
+paint();ERR.watch(paint);}
+</script>"""
 
 def errors_page(poems, site):
     header = (f'<p class="crumb"><a href="index.html">← {esc(site["title"])}</a></p>\n<h1>أخطاء التسميع</h1>\n'
@@ -476,13 +533,13 @@ const sn=document.getElementById('sortN'),so=document.getElementById('sortO');le
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 const verses=(n,w)=>w==='الجملة'?ERR.plural(n,'جملة واحدة','جملتين','جمل','جملةً','جملة'):ERR.plural(n,'بيت واحد','بيتين','أبيات','بيتًا','بيت');
 function change(text,f){const before=JSON.stringify(ERR.load()),d=ERR.load();f(d);ERR.save(d);draw();ERR.toast(text,()=>{ERR.save(JSON.parse(before));draw();});}
-function draw(){const d=ERR.load(),slugs=Object.keys(d).filter(s=>ERR.sum(d[s]));list.textContent='';
+function draw(){const d=ERR.view(),slugs=Object.keys(d).filter(s=>ERR.sum(d[s]));list.textContent='';
  slugs.sort((a,b)=>byN?ERR.sum(d[b])-ERR.sum(d[a]):Object.keys(names).indexOf(a)-Object.keys(names).indexOf(b));
  total.textContent=slugs.length?'المجموع: '+ERR.errs(ERR.all(d)):'';
  if(!slugs.length){list.append(mk('p','empty','لا أخطاء مسجّلة. افتح قصيدة واضغط رقم البيت كلما أخطأت في تسميعه.'));return;}
  slugs.forEach(s=>{const h=mk('div','eh');h.id=s;const h2=mk('h2'),l=mk('a','',names[s]||s);l.href=s+'.html';h2.append(l);
   const rs=Object.entries(d[s]).sort((x,y)=>(byN?y[1].n-x[1].n:0)||x[1].o-y[1].o);
-  const z=mk('button','','صفّر العدّاد');z.type='button';z.onclick=()=>change('صُفّر عدّاد «'+(names[s]||s)+'»',m=>{delete m[s];});
+  const z=mk('button','','صفّر العدّاد');z.type='button';z.onclick=()=>change('صُفّر عدّاد «'+(names[s]||s)+'»',m=>{rs.forEach(([k])=>{delete m[s][k];});if(!Object.keys(m[s]).length)delete m[s];});
   const ws=new Set(rs.map(r=>r[1].w)),cnt=ws.size>1?ERR.ar(rs.length)+' من الأبيات والجمل':verses(rs.length,rs[0][1].w);
   h.append(h2,mk('span','',ERR.errs(ERR.sum(d[s]))+' في '+cnt),z);
   const box=mk('div','poem');
@@ -526,12 +583,12 @@ def poem_page(p, site):
     intro = (f'<div class="intro"><b>{esc(p.get("intro_label","تقديم:"))}</b> {p["intro"]}</div>' if p.get("intro") else "")
     main = (f'{intro}\n<div class="bar">\n<input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">\n'
             '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n'
-            '<button id="recite" type="button">🎙 تسميع</button>\n' + abtn +
+            '<button id="recite" type="button">🎙 تسميع</button>\n' + abtn + DEL_BTN +
             '<span class="count" id="count" data-unit="بيتًا"></span>\n</div>\n' + apanel
-            + RECITE_PANEL.format(pages=f'https://v4pv92ds4d-oss.github.io/mahfuzati/{p["slug"]}.html') + '\n' + err_bar(p)
+            + RECITE_PANEL.format(pages=f'https://v4pv92ds4d-oss.github.io/mahfuzati/{p["slug"]}.html') + '\n' + DEL_BAR + err_bar(p)
             + f'<div class="poem">\n' + "\n".join(rows) + '\n</div>\n'
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
-    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS + ajs + ERR_LIB + ERR_JS, RECITE_CSS + (AUDIO_CSS if ajs else "") + ERR_CSS)
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS + ajs + ERR_LIB + ERR_JS + DEL_JS, RECITE_CSS + (AUDIO_CSS if ajs else "") + ERR_CSS + DEL_CSS)
 
 def story_page(p, site):
     header = (f'<p class="crumb"><a href="index.html#{p.get("status","learning")}">← {esc(site["title"])}</a></p>\n'
@@ -563,10 +620,10 @@ def story_page(p, site):
                     rows.append(f'<div class="v" id="v{si}-{i}" data-k="{key(v["s"])}"><span class="num">{ar(i)}</span><span class="s">{esc(v["s"])}</span><span class="a">{esc(v["a"])}</span><span></span></div>')
             out.append('<div class="poem">' + "\n".join(rows) + '</div>')
     main = ('<div class="bar">\n<input id="q" type="search" placeholder="ابحث في النص والشرح" aria-label="بحث">\n'
-            '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n'
-            f'<span class="count" id="count" data-unit="{p.get("unit","جمل")}"></span>\n</div>\n' + err_bar(p, "البيت أو الجملة") + "\n".join(out)
+            '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n' + DEL_BTN +
+            f'<span class="count" id="count" data-unit="{p.get("unit","جمل")}"></span>\n</div>\n' + DEL_BAR + err_bar(p, "البيت أو الجملة") + "\n".join(out)
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
-    return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main, ERR_LIB + ERR_JS, ERR_CSS)
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main, ERR_LIB + ERR_JS + DEL_JS, ERR_CSS + DEL_CSS)
 
 def index_page(poems, site):
     header = f'<h1>{esc(site["title"])}</h1>\n<p>{esc(site["tagline"])}</p>'
@@ -665,7 +722,7 @@ if(box&&!sa&&!seen&&location.protocol==='https:'){const t=box.querySelector('.it
 </script>"""
 
 INDEX_ERR_JS = r"""<script>
-{const f=()=>{document.getElementById('c-err').textContent=ERR.errs(ERR.all(ERR.load()));};f();ERR.watch(f);}
+{const f=()=>{document.getElementById('c-err').textContent=ERR.errs(ERR.all(ERR.view()));};f();ERR.watch(f);}
 </script>"""
 
 def main():

@@ -143,6 +143,20 @@ body.reciting .b.cur summary{box-shadow:inset 0 0 0 2px var(--gold)}
 .toast{position:fixed;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;background:var(--lap);color:#f4ead2;border:1px solid var(--gold);border-radius:10px;padding:8px 16px;font-size:15.5px;box-shadow:0 6px 24px #0005}
 .toast button{font:700 15px "Noto Naskh Arabic",serif;background:none;border:0;color:#f1d58e;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 6px}
 @media print{.ebar,.toast,.num[data-e]::before{display:none}}
+
+.bar #trim[aria-pressed=true]{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 12px;padding:10px 14px;background:var(--row);border:1px solid var(--gold);border-radius:6px;font-size:15.5px}
+.tbar button{font:600 15px "Noto Naskh Arabic",serif;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer}
+body:not(.trimming) .gone{display:none}
+.dx{display:none}
+body.trimming :is(.mk,.nomk),body.trimming .v>span:empty{display:none}
+body.trimming .dx{display:grid;place-items:center;position:relative;width:26px;height:26px;padding:0;border:1.5px solid var(--err);border-radius:50%;background:none;color:var(--err);font:700 14px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.dx::after{content:"";position:absolute;inset:-9px}
+.dx:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+body.trimming .gone :is(.num,.s,.a,.t){opacity:.35}
+body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
+@media(max-width:700px){.dx{grid-column:3;grid-row:1/3}.desc .dx{grid-row:1}.v .dx{grid-column:1;grid-row:2}}
+@media print{.tbar,.gone,.dx{display:none!important}}
 </style>
 </head>
 <body>
@@ -161,9 +175,11 @@ body.reciting .b.cur summary{box-shadow:inset 0 0 0 2px var(--gold)}
 <button id="openAll" type="button">افتح الشروح كلها</button>
 <button id="closeAll" type="button">اطوِ الشروح كلها</button>
 <button id="recite" type="button">🎙 تسميع</button>
+<button id="trim" type="button" aria-pressed="false">✕ حذف أبيات</button>
 <span class="count" id="count" data-unit="بيتًا"></span>
 </div>
 <div class="rpanel" id="rpanel" hidden data-pages="https://v4pv92ds4d-oss.github.io/mahfuzati/abu-tammam.html"><div>اضغط «ابدأ الكلام» وسمّع من حفظك: تظهر كل كلمة تنطقها صحيحة في موضعها، وتظهر الكلمة التي تتجاوزها بالأحمر. للبدء من بيت آخر اضغط على البيت. يعمل في Chrome وEdge وSafari، ويحتاج إلى اتصال بالإنترنت وإذن الميكروفون.</div><div class="rbtns"><button type="button" class="rstart pri">🎙 ابدأ الكلام</button><button type="button" class="rhint">اكشف البيت الحالي</button><button type="button" class="rskip">تجاوز كلمة</button><button type="button" class="rend">أنهِ وأظهر الملخص</button><button type="button" class="rreset">ابدأ من الأول</button></div><div class="rstat"></div><div class="rmsg" role="status"></div><div class="rheard"></div><div class="rsum" hidden></div></div>
+<div class="tbar" id="tbar" hidden><span>اضغط ✕ بجانب البيت لتحذفه من هذا الجهاز، و↩ لتسترجعه. أرقام الأبيات لا تتغير.</span><button type="button" id="untrim">استرجع المحذوف كله</button></div>
 <div class="ebar" id="ebar" data-slug="abu-tammam"><span>اضغط رقم البيت كلما أخطأت في تسميعه.</span><a href="errors.html#abu-tammam"></a></div>
 <div class="poem">
 <details class="b" id="b1" data-item data-k="5c87e5c2"><summary><span class="num" title="">١</span><span class="s">السَّيْفُ أَصْدَقُ أَنْبَاءً مِنَ الكُتُبِ</span><span class="a">فِي حَدهِ الحَدُّ بَيْنَ الجِد واللَّعِبِ</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><p class="src">قلتُ</p><p>الحدّ الأول حدّ السيف وشفرته، والثاني الفصل بين الشيئين. يقول: خبر السيف أصدق من أخبار الكتب التي زعم المنجمون أنهم قرؤوا فيها أن عمورية لا تُفتح، وبحدّه يُفصل بين الجدّ والهزل، فما صدّقه السيف فهو الجدّ، وما سواه لعب.</p><p class="src">خبر المنجمين، من القول في علم النجوم للخطيب البغدادي (ص٢٠٠)</p><p>«لما تجهّز المعتصم لغزو عمورية حكم المنجمون على ذلك الوقت أنه لا يرجع من غزوه، فإن رجع كان معلولًا خائبًا، لأنه خرج في وقت نحس، فكان من فتحه العظيم وظفره ما لم يخف»، «حتى وصف ذلك أبو تمام الطائي في قصيدته التي أولها: السيف أصدق أنباء من الكتب».</p></div></details>
@@ -201,9 +217,10 @@ const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const rows=[...document.querySelectorAll('[data-item]')];
 const idx=rows.map(r=>norm(r.textContent));
 const count=document.getElementById('count');const unit=count.dataset.unit;
-const setCount=n=>{count.textContent=n===rows.length?ar(rows.length)+' '+unit:ar(n)+' من '+ar(rows.length);};
-setCount(rows.length);
-document.getElementById('q').addEventListener('input',e=>{const t=norm(e.target.value.trim());let n=0;rows.forEach((r,i)=>{const ok=!t||idx[i].includes(t);r.hidden=!ok;if(ok)n++;});setCount(n);});
+const q=document.getElementById('q');
+function filter(){const t=norm(q.value.trim());let n=0,all=0;rows.forEach((r,i)=>{const ok=!t||idx[i].includes(t),live=!r.classList.contains('gone');r.hidden=!ok;if(live){all++;if(ok)n++;}});
+ count.textContent=n===all?ar(all)+' '+unit:ar(n)+' من '+ar(all);}
+filter();q.addEventListener('input',filter);document.addEventListener('verseschange',filter);
 const all=o=>rows.forEach(r=>{if(!r.hidden)r.open=o;});
 const oa=document.getElementById('openAll'),ca=document.getElementById('closeAll');
 if(oa){oa.addEventListener('click',()=>all(true));ca.addEventListener('click',()=>all(false));}
@@ -225,12 +242,16 @@ const N=s=>s.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ؤ/
 const verses=[...document.querySelectorAll('.poem details.b')];
 let W=[],built=false;
 function build(){if(built)return;built=true;
- verses.forEach((d,vi)=>{const lab=d.querySelector('.num').textContent.trim();d.dataset.v=vi;
+ verses.forEach((d,vi)=>{if(d.classList.contains('gone'))return;const lab=d.querySelector('.num').textContent.trim();d.dataset.v=vi;
   d.querySelectorAll('summary .s, summary .a').forEach(el=>{el.dataset.orig=el.innerHTML;
    const parts=el.textContent.split(/(\s+)/);el.textContent='';
    parts.forEach(t=>{if(!t.trim()){el.append(t);return;}const n=N(t);if(!n){el.append(t);return;}
     const sp=document.createElement('span');sp.className='w';sp.textContent=t;sp.dataset.i=W.length;el.append(sp);
     W.push({n,t,el:sp,v:vi,lab});});});});}
+// بعد حذف بيت أو استرجاعه يُعاد بناء الكلمات عند التسميع التالي، فلا يُطلب بيت محذوف
+document.addEventListener('verseschange',()=>{if(!built)return;if(document.body.classList.contains('reciting'))exit();
+ verses.forEach(d=>d.querySelectorAll('[data-orig]').forEach(el=>{el.innerHTML=el.dataset.orig;delete el.dataset.orig;}));
+ W=[];built=false;base={p:0,m:new Map(),x:[]};cur=clone(base);hints.clear();heard='';$('.rsum').hidden=true;});
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];
  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
 const strip=x=>x.replace(/^(و|ف)(?=..)/,'').replace(/^ال(?=..)/,'');
@@ -289,6 +310,11 @@ const ERR=(()=>{const K='mahfuzati-errors',ar=n=>String(n).replace(/\d/g,d=>'٠�
 let mem={};
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(K)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem;}};
 const save=d=>{mem=d;try{localStorage.setItem(K,JSON.stringify(d));return true;}catch(_){return false;}};
+// الأبيات المحذوفة من العرض: {slug: {مفتاح البيت: 1}}. view = الأخطاء بلا أبيات محذوفة، وأعدادها باقية في المخزن حتى تُسترجع
+const KD='mahfuzati-hidden';let memD={};
+const gone=()=>{try{const v=JSON.parse(localStorage.getItem(KD)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return memD;}};
+const saveGone=d=>{memD=d;try{localStorage.setItem(KD,JSON.stringify(d));return true;}catch(_){return false;}};
+const view=()=>{const d=load(),g=gone();Object.keys(g).forEach(s=>{if(!d[s])return;Object.keys(g[s]).forEach(k=>{delete d[s][k];});if(!Object.keys(d[s]).length)delete d[s];});return d;};
 const plural=(n,one,two,few,many,hundred)=>{const r=n%100;return n===1?one:n===2?two:ar(n)+' '+(r>=3&&r<=10?few:r>=11?many:hundred);};
 const errs=n=>n?plural(n,'خطأ واحد','خطآن','أخطاء','خطأً','خطأ'):'لا أخطاء';
 const sum=o=>Object.values(o||{}).reduce((t,r)=>t+r.n,0);
@@ -297,15 +323,15 @@ function toast(text,undo){if(!box){box=document.createElement('div');box.classNa
  box.textContent='';const t=document.createElement('span');t.textContent=text;box.append(t);
  if(undo){const b=document.createElement('button');b.type='button';b.textContent='تراجع';b.onclick=()=>{box.hidden=true;undo();};box.append(b);}
  box.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{box.hidden=true;},6000);}
-const watch=f=>{addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===null)f();});};
-return{ar,load,save,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
+const watch=f=>{addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KD||e.key===null)f();});};
+return{ar,load,save,gone,saveGone,view,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
 </script><script>
 {const bar=document.getElementById('ebar'),slug=bar.dataset.slug,link=bar.querySelector('a');
 const rows=[...document.querySelectorAll('[data-k]')].map((el,o)=>{const num=el.querySelector('.num'),t=c=>{const x=el.querySelector(c);return x?x.textContent.trim():'';};
  return{el,num,k:el.dataset.k,snap:{s:t('.s')||t('.t'),a:t('.a'),l:num.textContent.trim(),w:el.dataset.w||'البيت',i:el.id,o}};});
 function paint(){const m=ERR.load()[slug]||{};rows.forEach(r=>{const n=(m[r.k]||{}).n||0;if(n)r.num.dataset.e=ERR.ar(n);else delete r.num.dataset.e;
   r.num.setAttribute('aria-label',r.snap.w+' '+r.snap.l+'، '+ERR.errs(n)+'. اضغط لإضافة خطأ');});
- const t=ERR.sum(m);link.textContent='أخطاء هذه الصفحة: '+(t?ERR.ar(t):'لا شيء');}
+ const t=ERR.sum(ERR.view()[slug]);link.textContent='أخطاء هذه الصفحة: '+(t?ERR.ar(t):'لا شيء');}
 function add(r,by){const d=ERR.load(),m=d[slug]||(d[slug]={}),n=Math.max(0,((m[r.k]||{}).n||0)+by);
  if(n)m[r.k]={...r.snap,n};else delete m[r.k];if(!Object.keys(m).length)delete d[slug];
  const ok=ERR.save(d);paint();return[n,ok];}
@@ -316,6 +342,26 @@ rows.forEach(r=>{r.num.setAttribute('role','button');r.num.tabIndex=0;
  r.num.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(document.body.classList.contains('listening')){e.preventDefault();r.num.click();}else hit(e);});
  r.num.addEventListener('keyup',e=>{if(e.key===' ')e.preventDefault();});});
 {const d=ERR.load(),m=d[slug];if(m){let ch=false;rows.forEach(r=>{const x=m[r.k];if(x&&Object.keys(r.snap).some(k=>x[k]!==r.snap[k])){Object.assign(x,r.snap);ch=true;}});if(ch)ERR.save(d);}}
+paint();ERR.watch(paint);document.addEventListener('verseschange',paint);}
+</script><script>
+{const slug=document.getElementById('ebar').dataset.slug,btn=document.getElementById('trim'),bar=document.getElementById('tbar'),back=document.getElementById('untrim');
+const rows=[...document.querySelectorAll('[data-k]')].map(el=>{const b=document.createElement('button');b.type='button';b.className='dx';(el.querySelector('summary')||el).append(b);
+ const r={el,b,k:el.dataset.k,name:(el.dataset.w||'البيت')+' '+el.querySelector('.num').textContent.trim()};
+ b.onclick=e=>{e.preventDefault();e.stopPropagation();set([r],!el.classList.contains('gone'));};return r;});
+const on=()=>document.body.classList.contains('trimming');
+function paint(){const g=ERR.gone()[slug]||{};let n=0,ch=false;
+ rows.forEach(r=>{const x=!!g[r.k];if(x)n++;if(r.el.classList.contains('gone')!==x){r.el.classList.toggle('gone',x);ch=true;}
+  r.b.textContent=x?'↩':'✕';r.b.setAttribute('aria-label',(x?'استرجع ':'احذف ')+r.name);});
+ btn.textContent=on()?'✓ تم':'✕ حذف أبيات'+(n?' (المحذوف '+ERR.ar(n)+')':'');btn.setAttribute('aria-pressed',on());bar.hidden=!on();back.hidden=!n;
+ if(ch)document.dispatchEvent(new Event('verseschange'));}
+function set(rs,x){const d=ERR.gone(),m=d[slug]||(d[slug]={});rs.forEach(r=>{if(x)m[r.k]=1;else delete m[r.k];});if(!Object.keys(m).length)delete d[slug];
+ const ok=ERR.saveGone(d);paint();
+ ERR.toast((x?'حُذف ':'استُرجع ')+(rs.length>1?'المحذوف كله':rs[0].name)+(ok?'':' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>set(rs,!x));}
+function mode(v){if(v)[['reciting','recite'],['listening','listen']].forEach(([c,id])=>{if(document.body.classList.contains(c))document.getElementById(id).click();});
+ document.body.classList.toggle('trimming',v);paint();}
+btn.onclick=()=>mode(!on());
+back.onclick=()=>{const rs=rows.filter(r=>r.el.classList.contains('gone'));if(rs.length)set(rs,false);};
+['recite','listen'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(on())mode(false);});});
 paint();ERR.watch(paint);}
 </script>
 </body>
