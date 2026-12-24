@@ -140,7 +140,7 @@ html.app body{overscroll-behavior-y:none}
 <svg class="border" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id="st" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#13294b"/><g fill="none" stroke="#d4a94a" stroke-width="1.2"><rect x="8" y="8" width="14" height="14"/><rect x="8" y="8" width="14" height="14" transform="rotate(45 15 15)"/><circle cx="15" cy="15" r="2.5" fill="#d4a94a"/><path d="M0 15H4M26 15H30"/></g></pattern></defs><rect width="100%" height="30" fill="url(#st)"/><path d="M0 0.75H10000M0 29.25H10000" stroke="#d4a94a" stroke-width="1.5"/></svg>
 </header>
 <main class="wrap">
-<nav class="choose" id="choose"><a class="door" href="#done"><span class="dt">المحفوظات</span><span class="dn" id="c-done"></span><span class="dd">ما أتممتُ حفظه</span></a><a class="door" href="#learning"><span class="dt">قيد الحفظ</span><span class="dn" id="c-learning"></span><span class="dd">ما أحفظه الآن أو في الخطة</span></a></nav>
+<nav class="choose" id="choose"><a class="door" href="#done"><span class="dt">المحفوظات</span><span class="dn" id="c-done"></span><span class="dd">ما أتممتُ حفظه</span></a><a class="door" href="#learning"><span class="dt">قيد الحفظ</span><span class="dn" id="c-learning"></span><span class="dd">ما أحفظه الآن أو في الخطة</span></a><a class="door" href="errors.html"><span class="dt">أخطاء التسميع</span><span class="dn" id="c-err"></span><span class="dd">الأبيات التي أخطأت فيها وعدد المرات</span></a></nav>
 <div class="view" id="view" hidden><div class="tabs"><a href="#" class="back">← الصفحة الرئيسة</a><a href="#done" class="tab" data-t="done">المحفوظات <span id="n-done"></span></a><a href="#learning" class="tab" data-t="learning">قيد الحفظ <span id="n-learning"></span></a></div><div class="bar"><input id="q" type="search" placeholder="ابحث عن قصيدة أو شاعر أو قصة" aria-label="بحث"><span class="count" id="count" data-unit="صفحة"></span></div>
 <div class="cards" id="done"></div><div class="cards" id="learning"></div><p class="foot">لنقل نص من قسم إلى آخر اضغط زرّ ⇄ في زاوية بطاقته، فيُحفظ النقل في هذا المتصفح. ولتثبيت النقل لكل من يفتح الموقع قل لي في المحادثة: «انقل كذا إلى المحفوظات».</p></div><div id="pool" hidden><div class="cardw" data-slug="antara" data-st="done"><a class="card" href="antara.html"><h2>معلّقة عنترة بن شدّاد</h2><div class="who">عنترة بن شدّاد العبسي</div><div class="first">هل غادرَ الشُّعراءُ مِن مُّتردَّمِ؟ … أمْ هل عرفتَ الدَّارَ بَعْد توهُّمِ؟</div><div class="info">جاهلي · بحر الكامل · قافية الميم · ٧٧ بيتًا وزيادات ٥</div></a><button type="button" class="mv" data-slug="antara" aria-label="نقل إلى القسم الآخر"></button></div>
 <div class="cardw" data-slug="abu-dhuayb" data-st="done"><a class="card" href="abu-dhuayb.html"><h2>عينية أبي ذؤيب الهذلي</h2><div class="who">أبو ذؤيب الهذلي</div><div class="first">أَمِنَ المَنونِ وَرَيبِها تَتَوَجَّعُ … وَالدَّهرُ لَيسَ بِمُعتِبٍ مَن يَجزَعُ</div><div class="info">مخضرم · بحر الكامل · قافية العين · ٦٩ بيتًا</div></a><button type="button" class="mv" data-slug="abu-dhuayb" aria-label="نقل إلى القسم الآخر"></button></div>
@@ -214,6 +214,23 @@ if(box&&!sa&&!seen&&location.protocol==='https:'){const t=box.querySelector('.it
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();t.textContent='ثبّت «بيت القصيدة» تطبيقًا على جهازك، ويعمل دون إنترنت.';b.hidden=false;box.hidden=false;
   b.onclick=async()=>{e.prompt();try{await e.userChoice;}catch(_){}box.hidden=true;};});
  addEventListener('appinstalled',()=>{box.hidden=true;});}}
+</script><script>
+const ERR=(()=>{const K='mahfuzati-errors',ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+let mem={};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(K)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem;}};
+const save=d=>{mem=d;try{localStorage.setItem(K,JSON.stringify(d));return true;}catch(_){return false;}};
+const plural=(n,one,two,few,many,hundred)=>{const r=n%100;return n===1?one:n===2?two:ar(n)+' '+(r>=3&&r<=10?few:r>=11?many:hundred);};
+const errs=n=>n?plural(n,'خطأ واحد','خطآن','أخطاء','خطأً','خطأ'):'لا أخطاء';
+const sum=o=>Object.values(o||{}).reduce((t,r)=>t+r.n,0);
+let box=null,timer=0;
+function toast(text,undo){if(!box){box=document.createElement('div');box.className='toast';box.setAttribute('role','status');document.body.append(box);}
+ box.textContent='';const t=document.createElement('span');t.textContent=text;box.append(t);
+ if(undo){const b=document.createElement('button');b.type='button';b.textContent='تراجع';b.onclick=()=>{box.hidden=true;undo();};box.append(b);}
+ box.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{box.hidden=true;},6000);}
+const watch=f=>{addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===null)f();});};
+return{ar,load,save,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
+</script><script>
+{const f=()=>{document.getElementById('c-err').textContent=ERR.errs(ERR.all(ERR.load()));};f();ERR.watch(f);}
 </script>
 </body>
 </html>
