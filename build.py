@@ -599,7 +599,7 @@ draw();ERR.watch(draw);{const t=location.hash&&document.getElementById(location.
 </script>"""
 
 def poem_page(p, site):
-    v0 = p["verses"][0]
+    v0 = next(v for v in p["verses"] if not v.get("head"))
     header = (f'<p class="crumb"><a href="index.html#{status_of(p)}">← {esc(site["title"])}</a></p>\n'
               f'<h1>{esc(p["title"])}</h1>\n<p>{p.get("subtitle","")}</p>\n'
               f'<p class="meta">{meta_line(p)}</p>\n'
@@ -680,7 +680,7 @@ def index_page(poems, site):
                     f'<div class="first">{esc(p.get("first",""))}</div>'
                     f'<div class="info">{esc(p.get("info","قصة، ووصف في عشر جمل مشروحة، وأبيات الهاتف وجواب حسان"))}</div>')
         else:
-            v0 = p["verses"][0]
+            v0 = next(v for v in p["verses"] if not v.get("head"))
             body = (f'<h2>{esc(p["title"])}</h2><div class="who">{esc(p.get("poet",""))}</div>'
                     f'<div class="first">{v0["s"]} … {v0["a"]}</div>'
                     f'<div class="info">{meta_line({**p,"poet":None})}</div>')
