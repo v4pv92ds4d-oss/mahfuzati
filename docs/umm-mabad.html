@@ -143,6 +143,15 @@ body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
 .seg button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
 .wrap>.seg{max-width:420px;margin:18px 0 0}
 @media print{.seg{display:none}}
+
+.rvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0;font-size:15.5px;color:var(--mut)}
+.rvb{display:flex;flex-wrap:wrap;gap:8px}
+.rvbtn{font:600 15px "Noto Naskh Arabic",serif;min-height:44px;padding:0 16px;border:1px solid var(--gold);border-radius:6px;background:none;color:var(--ink);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.rvbtn[aria-pressed=true]{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
+.rvbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.late{color:var(--err);font-weight:600}
+.pt{display:block;scroll-margin-top:12px}
+@media print{.rvbar{display:none}}
 </style>
 </head>
 <body>
@@ -154,7 +163,8 @@ body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
 <svg class="border" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id="st" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#13294b"/><g fill="none" stroke="#d4a94a" stroke-width="1.2"><rect x="8" y="8" width="14" height="14"/><rect x="8" y="8" width="14" height="14" transform="rotate(45 15 15)"/><circle cx="15" cy="15" r="2.5" fill="#d4a94a"/><path d="M0 15H4M26 15H30"/></g></pattern></defs><rect width="100%" height="30" fill="url(#st)"/><path d="M0 0.75H10000M0 29.25H10000" stroke="#d4a94a" stroke-width="1.5"/></svg>
 </header>
 <main class="wrap">
-<div class="seg" role="group" aria-label="خانة «قصة أم معبد»" data-slug="umm-mabad" data-st="done"><button type="button" data-v="done" aria-pressed="true">المحفوظ</button><button type="button" data-v="learning" aria-pressed="false">قيد الحفظ</button><button type="button" data-v="review" aria-pressed="false">المراجعة</button></div>
+<div class="seg" role="group" aria-label="خانة «قصة أم معبد»" data-slug="umm-mabad" data-st="done" data-title="قصة أم معبد" data-rv="[[25, &quot;&quot;]]"><button type="button" data-v="done" aria-pressed="true">المحفوظ</button><button type="button" data-v="learning" aria-pressed="false">قيد الحفظ</button><button type="button" data-v="review" aria-pressed="false">المراجعة</button></div>
+<div class="rvbar" hidden><span class="rvt"></span><span class="rvb"></span></div>
 <div class="bar">
 <input id="q" type="search" placeholder="ابحث في النص والشرح" aria-label="بحث">
 <button id="openAll" type="button">افتح الشروح كلها</button>
@@ -196,7 +206,8 @@ body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
 <div class="v" id="v6-4" data-k="7f66df64"><span class="num">٤</span><span class="s">وهل يستوي ضُلّالُ قومٍ تسفَّهوا</span><span class="a">عمًى وهُداةٌ يهتدون بمُهتدِ</span><span></span></div>
 <div class="v" id="v6-5" data-k="af456470"><span class="num">٥</span><span class="s">وقد نزلت منه على أهل يثربٍ</span><span class="a">رِكابُ هُدًى حلَّت عليهم بأسعُدِ</span><span></span></div>
 <div class="v" id="v6-6" data-k="fb8a9f5d"><span class="num">٦</span><span class="s">نبيٌّ يرى ما لا يرى الناسُ حولَه</span><span class="a">ويتلو كتابَ الله في كلِّ مَشهدِ</span><span></span></div>
-<div class="v" id="v6-7" data-k="74b1b474"><span class="num">٧</span><span class="s">وإن قال في يومٍ مقالةَ غائبٍ</span><span class="a">فتصديقُها في اليوم أو في ضُحى الغدِ</span><span></span></div></div><p class="foot">النص كله على رواية الحاكم في <i>المستدرك</i> (ط. الرسالة، رقم ٤٣٢٠، ٥/٢٤٢–٢٤٤) من حديث حِزام بن هشام عن أبيه عن جده حُبيش بن خالد، كما حُرِّر في بحث «قصة أم معبد». وشرح الغريب من البحث نفسه، ومصادره: الخشني (الإملاء المختصر، بنقل حاشية الروض الأنف ٤/٢٢٣)، وابن قتيبة (غريب الحديث ١/٤٦٢–٤٧٨)، وابن الأثير (النهاية)، والطبراني (المعجم الكبير ٤/٤٩–٥٠). وما وُصف فيه بأنه «من الباحث» أو «بحسب فهم الباحث» فهو من كلام البحث لا من المصادر. وفي موضع بيتَي «ليَهنِ أبا بكر» و«ويَهنِ بني كعب» خلاف: هما عند الحاكم من أبيات الهاتف، وعند البيهقي بعد جواب حسان.</p>
+<div class="v" id="v6-7" data-k="74b1b474"><span class="num">٧</span><span class="s">وإن قال في يومٍ مقالةَ غائبٍ</span><span class="a">فتصديقُها في اليوم أو في ضُحى الغدِ</span><span></span></div></div><div class="rvbar" hidden><span class="rvt"></span><span class="rvb"></span></div>
+<p class="foot">النص كله على رواية الحاكم في <i>المستدرك</i> (ط. الرسالة، رقم ٤٣٢٠، ٥/٢٤٢–٢٤٤) من حديث حِزام بن هشام عن أبيه عن جده حُبيش بن خالد، كما حُرِّر في بحث «قصة أم معبد». وشرح الغريب من البحث نفسه، ومصادره: الخشني (الإملاء المختصر، بنقل حاشية الروض الأنف ٤/٢٢٣)، وابن قتيبة (غريب الحديث ١/٤٦٢–٤٧٨)، وابن الأثير (النهاية)، والطبراني (المعجم الكبير ٤/٤٩–٥٠). وما وُصف فيه بأنه «من الباحث» أو «بحسب فهم الباحث» فهو من كلام البحث لا من المصادر. وفي موضع بيتَي «ليَهنِ أبا بكر» و«ويَهنِ بني كعب» خلاف: هما عند الحاكم من أبيات الهاتف، وعند البيهقي بعد جواب حسان.</p>
 </main>
 <script>
 {const TASH=/[ً-ْٰـ]/g;
@@ -290,6 +301,49 @@ segs.forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button'
  const ok=set(g,v);ERR.toast('نُقل إلى «'+names[v]+'»'+(ok?'':' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>set(g,was));}));
 addEventListener('pageshow',e=>{if(e.persisted)paint();});addEventListener('storage',e=>{if(e.key===K||e.key===null)paint();});
 return{ids:Object.keys(names),get,paint};})();
+</script><script>
+const REV=(()=>{const K='mahfuzati-review',KW='mahfuzati-wird',WEEK=7,mem={};
+const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem[k]||{};}};
+const write=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);};
+const segs=[...document.querySelectorAll('.seg')];
+const texts=segs.map(g=>{const slug=g.dataset.slug,parts=JSON.parse(g.dataset.rv);
+ return{slug,g,title:g.dataset.title,units:parts.map(([n,label],i)=>({key:slug+':'+i,slug,i,n,label,title:g.dataset.title,href:slug+'.html'+(i?'#p'+(i+1):'')}))};});
+const inScope=t=>ST.get(t.g)!=='learning';
+const pair=(u,d=read(K))=>(d[u.slug]||[])[u.i]||[null,null];
+const last=(u,d)=>pair(u,d)[0];
+const done=u=>last(u)===today();
+function put(u,p){const d=read(K),a=d[u.slug]||(d[u.slug]=[]);for(let j=0;j<=u.i;j++)a[j]=a[j]||[null,null];a[u.i]=p;const ok=write(K,d);document.dispatchEvent(new Event('reviewchange'));return ok;}
+// ضغطة تسجّل مراجعة اليوم، وضغطة ثانية في اليوم نفسه تعيد التاريخ السابق
+function toggle(u){const was=pair(u),t=today(),on=was[0]!==t,ok=put(u,on?[t,was[0]]:[was[1],null]);
+ const w=read(KW),left=w.day===t?w.units.filter(k=>{const[s,i]=k.split(':');return((read(K)[s]||[])[i]||[])[0]!==t;}).length:0,inW=w.day===t&&w.units.includes(u.key);
+ ERR.toast((on?'سُجّلت المراجعة اليوم':'أُلغيت مراجعة اليوم')+(on&&inW?(left?'. بقي من ورد اليوم '+ERR.ar(left):'. أتممتَ ورد اليوم'):'')+(ok?'':' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>put(u,was));}
+// ورد اليوم: الأقرب موعدًا أولًا ثم الأكثر أخطاءً، بقدر من الأبيات يكفي لئلا يتجاوز قسمٌ سبعة أيام،
+// ولا يزيد اليوم على ضعف المعدّل (أو ٦٠ بيتًا)، فإن تراكم المتأخر وُزّع على أيام. يُحسب مرة في اليوم، ويُعاد إن تغيّر ما في الخانات
+function plan(){const D=today(),units=texts.filter(inScope).flatMap(t=>t.units),sig=units.map(u=>u.key).join(),w=read(KW),by=new Map(units.map(u=>[u.key,u]));
+ if(w.day===D&&w.sig===sig)return w.units.map(k=>by.get(k)).filter(Boolean);
+ const d=read(K),old=w.start||{},start={},er=ERR.view(),keep=w.day===D?units.filter(u=>w.units.includes(u.key)&&last(u,d)===D):[];
+ const rows=units.filter(u=>!keep.includes(u)).map(u=>{const l=last(u,d);if(l==null)start[u.key]=old[u.key]??D;return{u,left:(l==null?start[u.key]+WEEK-1:l+WEEK)-D,e:ERR.sum(er[u.slug])};})
+  .sort((a,b)=>a.left-b.left||b.e-a.e);
+ const sum=a=>a.reduce((t,u)=>t+u.n,0),cap=Math.max(60,2*sum(units)/WEEK),pick=[...keep];let got=sum(keep),cum=got,load=0;
+ rows.forEach(r=>{cum+=r.u.n;load=Math.max(load,cum/(Math.max(0,r.left)+1));});load=Math.min(load,cap);
+ rows.forEach(r=>{if(r.left<=0?!got||got+r.u.n<=cap:load-got>r.u.n/2){pick.push(r.u);got+=r.u.n;}});
+ write(KW,{day:D,sig,units:pick.map(u=>u.key),start});return pick;}
+const ageOf=us=>{const d=read(K),l=us.map(u=>last(u,d));return l.includes(null)?null:today()-Math.min(...l);};
+const ago=n=>n<=0?'اليوم':n===1?'أمس':'قبل '+ERR.plural(n,'يوم','يومين','أيام','يومًا','يوم');
+const label=n=>n==null?'لم تُسجَّل مراجعته بعد':'آخر مراجعة: '+ago(n);
+const late=n=>n!=null&&n>WEEK;
+function button(u,text){const b=document.createElement('button');b.type='button';b.className='rvbtn';const on=done(u);b.setAttribute('aria-pressed',on);
+ b.textContent=(on?'✓ ':'')+text;b.onclick=()=>toggle(u);return b;}
+// التطبيق المثبَّت يبقى مفتوحًا أيامًا، فيُعاد الرسم عند العودة إليه وعند كل تغيير
+function watch(f){['reviewchange','statuschange'].forEach(e=>document.addEventListener(e,f));document.addEventListener('visibilitychange',()=>{if(!document.hidden)f();});
+ addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KW||e.key===null)f();});}
+return{texts,inScope,plan,done,last,toggle,ageOf,label,late,button,watch,today};})();
+</script><script>
+{const t=REV.texts[0],bars=[...document.querySelectorAll('.rvbar')];
+const paint=()=>{const n=REV.ageOf(t.units);bars.forEach(b=>{b.hidden=!REV.inScope(t);const s=b.querySelector('.rvt');s.textContent=REV.label(n);s.classList.toggle('late',REV.late(n));
+ b.querySelector('.rvb').replaceChildren(...t.units.map(u=>REV.button(u,u.label?'راجعتُ '+u.label:'راجعتُه')));});};
+paint();REV.watch(paint);}
 </script><script>
 {const g=document.querySelector('.wrap>.seg'),a=document.querySelector('.crumb a');document.addEventListener('statuschange',()=>{a.hash=ST.get(g);});ST.paint();}
 </script>

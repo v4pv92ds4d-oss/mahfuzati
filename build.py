@@ -508,7 +508,129 @@ def status_of(p):
 
 def status_seg(p):
     btns = "".join(f'<button type="button" data-v="{s}" aria-pressed="{str(s == status_of(p)).lower()}">{name}</button>' for s, name, _ in STATUSES)
-    return f'<div class="seg" role="group" aria-label="خانة «{esc(p["title"])}»" data-slug="{p["slug"]}" data-st="{status_of(p)}">{btns}</div>'
+    rv = esc(json.dumps([[n, label] for n, label, _ in review_parts(p)], ensure_ascii=False))
+    return (f'<div class="seg" role="group" aria-label="خانة «{esc(p["title"])}»" data-slug="{p["slug"]}" data-st="{status_of(p)}" '
+            f'data-title="{esc(p["title"])}" data-rv="{rv}">{btns}</div>')
+
+# ورد المراجعة: كل نص في خانة المحفوظ أو المراجعة يُراجع مرة كل سبعة أيام على الأكثر.
+# ما زاد على PART_OVER بيتًا يُقسم أقسامًا متقاربة، لكل قسم تاريخ مراجعته، فلا يثقل به يوم واحد.
+PART_OVER, PART_SIZE = 50, 45
+
+def review_parts(p):
+    """[(عدد الأبيات، وصف القسم أو ""، رقم أول عنصر في القسم)]"""
+    if p.get("kind") == "story":
+        return [(sum(len(x.get("items", x.get("verses", []))) for x in p["sections"]), "", 1)]
+    rows, n = [], 0
+    for i, v in enumerate(p["verses"], 1):
+        if v.get("head"):
+            n = 0
+        elif v.get("extra"):
+            rows.append((i, None))
+        else:
+            n += 1
+            rows.append((i, ar(v.get("un", n))))
+    k = -(-len(rows) // PART_SIZE) if len(rows) > PART_OVER else 1
+    if k == 1:
+        return [(len(rows), "", 1)]
+    out = []
+    for j in range(k):
+        part = rows[len(rows) * j // k:len(rows) * (j + 1) // k]
+        nums = [x for _, x in part if x]
+        out.append((len(part), f"الأبيات {nums[0]}–{nums[-1]}", part[0][0]))
+    return out
+
+REV_BAR = '<div class="rvbar" hidden><span class="rvt"></span><span class="rvb"></span></div>\n'
+REV_CSS = r"""
+.rvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0;font-size:15.5px;color:var(--mut)}
+.rvb{display:flex;flex-wrap:wrap;gap:8px}
+.rvbtn{font:600 15px "Noto Naskh Arabic",serif;min-height:44px;padding:0 16px;border:1px solid var(--gold);border-radius:6px;background:none;color:var(--ink);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.rvbtn[aria-pressed=true]{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
+.rvbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.late{color:var(--err);font-weight:600}
+.pt{display:block;scroll-margin-top:12px}
+@media print{.rvbar{display:none}}
+"""
+
+# يوضع بعد ST_LIB. التخزين في الجهاز وحده، والأيام أرقام متسلسلة بالتوقيت المحلي:
+#   mahfuzati-review = {slug: [[آخر مراجعة، التي قبلها] لكل قسم]}
+#   mahfuzati-wird   = {day, sig: ما كان في الورد عند حسابه, units: [slug:رقم القسم], start: {القسم: يوم دخوله الورد قبل أي مراجعة}}
+REV_LIB = r"""<script>
+const REV=(()=>{const K='mahfuzati-review',KW='mahfuzati-wird',WEEK=7,mem={};
+const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem[k]||{};}};
+const write=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);};
+const segs=[...document.querySelectorAll('.seg')];
+const texts=segs.map(g=>{const slug=g.dataset.slug,parts=JSON.parse(g.dataset.rv);
+ return{slug,g,title:g.dataset.title,units:parts.map(([n,label],i)=>({key:slug+':'+i,slug,i,n,label,title:g.dataset.title,href:slug+'.html'+(i?'#p'+(i+1):'')}))};});
+const inScope=t=>ST.get(t.g)!=='learning';
+const pair=(u,d=read(K))=>(d[u.slug]||[])[u.i]||[null,null];
+const last=(u,d)=>pair(u,d)[0];
+const done=u=>last(u)===today();
+function put(u,p){const d=read(K),a=d[u.slug]||(d[u.slug]=[]);for(let j=0;j<=u.i;j++)a[j]=a[j]||[null,null];a[u.i]=p;const ok=write(K,d);document.dispatchEvent(new Event('reviewchange'));return ok;}
+// ضغطة تسجّل مراجعة اليوم، وضغطة ثانية في اليوم نفسه تعيد التاريخ السابق
+function toggle(u){const was=pair(u),t=today(),on=was[0]!==t,ok=put(u,on?[t,was[0]]:[was[1],null]);
+ const w=read(KW),left=w.day===t?w.units.filter(k=>{const[s,i]=k.split(':');return((read(K)[s]||[])[i]||[])[0]!==t;}).length:0,inW=w.day===t&&w.units.includes(u.key);
+ ERR.toast((on?'سُجّلت المراجعة اليوم':'أُلغيت مراجعة اليوم')+(on&&inW?(left?'. بقي من ورد اليوم '+ERR.ar(left):'. أتممتَ ورد اليوم'):'')+(ok?'':' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>put(u,was));}
+// ورد اليوم: الأقرب موعدًا أولًا ثم الأكثر أخطاءً، بقدر من الأبيات يكفي لئلا يتجاوز قسمٌ سبعة أيام،
+// ولا يزيد اليوم على ضعف المعدّل (أو ٦٠ بيتًا)، فإن تراكم المتأخر وُزّع على أيام. يُحسب مرة في اليوم، ويُعاد إن تغيّر ما في الخانات
+function plan(){const D=today(),units=texts.filter(inScope).flatMap(t=>t.units),sig=units.map(u=>u.key).join(),w=read(KW),by=new Map(units.map(u=>[u.key,u]));
+ if(w.day===D&&w.sig===sig)return w.units.map(k=>by.get(k)).filter(Boolean);
+ const d=read(K),old=w.start||{},start={},er=ERR.view(),keep=w.day===D?units.filter(u=>w.units.includes(u.key)&&last(u,d)===D):[];
+ const rows=units.filter(u=>!keep.includes(u)).map(u=>{const l=last(u,d);if(l==null)start[u.key]=old[u.key]??D;return{u,left:(l==null?start[u.key]+WEEK-1:l+WEEK)-D,e:ERR.sum(er[u.slug])};})
+  .sort((a,b)=>a.left-b.left||b.e-a.e);
+ const sum=a=>a.reduce((t,u)=>t+u.n,0),cap=Math.max(60,2*sum(units)/WEEK),pick=[...keep];let got=sum(keep),cum=got,load=0;
+ rows.forEach(r=>{cum+=r.u.n;load=Math.max(load,cum/(Math.max(0,r.left)+1));});load=Math.min(load,cap);
+ rows.forEach(r=>{if(r.left<=0?!got||got+r.u.n<=cap:load-got>r.u.n/2){pick.push(r.u);got+=r.u.n;}});
+ write(KW,{day:D,sig,units:pick.map(u=>u.key),start});return pick;}
+const ageOf=us=>{const d=read(K),l=us.map(u=>last(u,d));return l.includes(null)?null:today()-Math.min(...l);};
+const ago=n=>n<=0?'اليوم':n===1?'أمس':'قبل '+ERR.plural(n,'يوم','يومين','أيام','يومًا','يوم');
+const label=n=>n==null?'لم تُسجَّل مراجعته بعد':'آخر مراجعة: '+ago(n);
+const late=n=>n!=null&&n>WEEK;
+function button(u,text){const b=document.createElement('button');b.type='button';b.className='rvbtn';const on=done(u);b.setAttribute('aria-pressed',on);
+ b.textContent=(on?'✓ ':'')+text;b.onclick=()=>toggle(u);return b;}
+// التطبيق المثبَّت يبقى مفتوحًا أيامًا، فيُعاد الرسم عند العودة إليه وعند كل تغيير
+function watch(f){['reviewchange','statuschange'].forEach(e=>document.addEventListener(e,f));document.addEventListener('visibilitychange',()=>{if(!document.hidden)f();});
+ addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KW||e.key===null)f();});}
+return{texts,inScope,plan,done,last,toggle,ageOf,label,late,button,watch,today};})();
+</script>"""
+
+# في صفحة النص: شريط المراجعة تحت الخانات وفي آخر النص، ويختفي ما دام النص قيد الحفظ
+REV_PAGE_JS = r"""<script>
+{const t=REV.texts[0],bars=[...document.querySelectorAll('.rvbar')];
+const paint=()=>{const n=REV.ageOf(t.units);bars.forEach(b=>{b.hidden=!REV.inScope(t);const s=b.querySelector('.rvt');s.textContent=REV.label(n);s.classList.toggle('late',REV.late(n));
+ b.querySelector('.rvb').replaceChildren(...t.units.map(u=>REV.button(u,u.label?'راجعتُ '+u.label:'راجعتُه')));});};
+paint();REV.watch(paint);}
+</script>"""
+
+WIRD_CSS = r"""
+.wird{margin:26px 0 0;background:var(--row);border:1px solid var(--rule);border-top:3px double var(--gold);border-bottom:3px double var(--gold);border-radius:6px;padding:14px 18px}
+.wird h2{font:700 27px/1.4 Amiri,serif;color:var(--gold);margin:0}
+.wh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px}
+.wh span,.wf{color:var(--mut);font-size:15px}.wf{margin:10px 0 0;line-height:1.8}
+.wi{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.wi a{flex:1;text-decoration:none}
+.wi b{display:block;font:700 20px/1.6 Amiri,serif}.wi a:hover b{color:var(--gold)}
+.wi small{display:block;color:var(--mut);font-size:14.5px;line-height:1.7}.wi small .late{white-space:nowrap}
+.wi.ok b{color:var(--mut)}
+.wdone{margin:10px 0 0;font:700 20px/1.7 Amiri,serif;color:var(--gold)}
+.card .rva{font-size:14.5px;color:var(--mut);margin-top:2px}.card .rva.late{color:var(--err)}
+"""
+
+WIRD_JS = r"""<script>
+{const box=document.getElementById('wird'),mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const texts=n=>ERR.plural(n,'نص واحد','نصّين','نصوص','نصًّا','نص');
+function draw(){const us=REV.plan(),all=REV.texts.filter(REV.inScope),n=us.filter(REV.done).length,h=mk('div','wh');h.append(mk('h2','','ورد اليوم'));box.replaceChildren(h);
+ REV.texts.forEach(t=>{const c=t.g.parentElement.querySelector('.card');let e=c.querySelector('.rva');if(!e){e=mk('div','rva');c.append(e);}const a=REV.ageOf(t.units);e.hidden=!REV.inScope(t);e.textContent=REV.label(a);e.classList.toggle('late',REV.late(a));});
+ if(!all.length){box.append(mk('p','wf','انقل ما حفظتَه إلى خانة «المحفوظ» أو «المراجعة»، فيُوزَّع هنا على أيام الأسبوع.'));return;}
+ if(us.length)h.append(mk('span','','راجعتَ '+ERR.ar(n)+' من '+ERR.ar(us.length)));
+ us.forEach(u=>{const r=mk('div','wi'+(REV.done(u)?' ok':'')),a=mk('a'),s=mk('small'),g=REV.ageOf([u]);a.href=u.href;
+  if(u.label)s.append(u.label+' · ');s.append(mk('span',REV.late(g)?'late':'',REV.label(g)));a.append(mk('b','',u.title),s);r.append(a,REV.button(u,'راجعتُه'));box.append(r);});
+ if(!us.length)box.append(mk('p','wdone','لا ورد عليك اليوم.'));else if(n===us.length)box.append(mk('p','wdone','أتممتَ ورد اليوم.'));
+ const wk=all.filter(t=>{const a=REV.ageOf(t.units);return a!=null&&!REV.late(a);}).length,
+  lt=all.filter(t=>REV.late(REV.ageOf(t.units))&&!t.units.some(u=>us.includes(u))).length;
+ box.append(mk('p','wf',(wk===all.length?'راجعتَ محفوظاتك كلها في آخر سبعة أيام.':(wk?'راجعتَ في آخر سبعة أيام '+ERR.ar(wk)+' من ':'لم تُسجَّل مراجعة في آخر سبعة أيام. في الورد ')+texts(all.length)+' من «المحفوظ» و«المراجعة».')+(lt?' وتأخّر غيرُ ما في ورد اليوم '+texts(lt)+'، وسيأتي في الأيام القادمة.':'')));}
+draw();REV.watch(draw);}
+</script>"""
 
 ST_CSS = r"""
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--bg)}
@@ -608,7 +730,10 @@ def poem_page(p, site):
     rows = []
     key = verse_keys()
     n = 0
+    parts = {first: j for j, (_, _, first) in enumerate(review_parts(p), 1) if j > 1}
     for i, v in enumerate(p["verses"], 1):
+        if i in parts:
+            rows.append(f'<span class="pt" id="p{parts[i]}"></span>')
         if v.get("head"):
             rows.append(f'<h2 class="sec">{esc(v["head"])}</h2>' + (f'<p class="sub">{v["sub"]}</p>' if v.get("sub") else ""))
             n = 0
@@ -626,14 +751,14 @@ def poem_page(p, site):
         rows.append(f'<details class="{cls}" id="b{i}" data-item data-k="{key(v["s"])}"><summary><span class="num{' rednum' if v.get('rednum') else ''}" title="{p.get('extra_title','زيادة ليست في نسختك') if v.get('extra') else esc(v.get('note',''))}">{label}</span>'
                     f'<span class="s">{v["s"]}</span><span class="a">{v["a"]}</span>{mk}</summary>{body}</details>')
     intro = (f'<div class="intro"><b>{esc(p.get("intro_label","تقديم:"))}</b> {p["intro"]}</div>' if p.get("intro") else "")
-    main = (f'{status_seg(p)}\n{intro}\n<div class="bar">\n<input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">\n'
+    main = (f'{status_seg(p)}\n{REV_BAR}{intro}\n<div class="bar">\n<input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">\n'
             '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n'
             '<button id="recite" type="button">🎙 تسميع</button>\n' + abtn + DEL_BTN +
             '<span class="count" id="count" data-unit="بيتًا"></span>\n</div>\n' + apanel
             + RECITE_PANEL.format(pages=f'https://v4pv92ds4d-oss.github.io/mahfuzati/{p["slug"]}.html') + '\n' + DEL_BAR + err_bar(p)
-            + f'<div class="poem">\n' + "\n".join(rows) + '\n</div>\n'
+            + f'<div class="poem">\n' + "\n".join(rows) + '\n</div>\n' + REV_BAR
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
-    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS + ajs + ERR_LIB + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS, RECITE_CSS + (AUDIO_CSS if ajs else "") + ERR_CSS + DEL_CSS + ST_CSS)
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS + ajs + ERR_LIB + ERR_JS + DEL_JS + ST_LIB + REV_LIB + REV_PAGE_JS + ST_PAGE_JS, RECITE_CSS + (AUDIO_CSS if ajs else "") + ERR_CSS + DEL_CSS + ST_CSS + REV_CSS)
 
 def story_page(p, site):
     header = (f'<p class="crumb"><a href="index.html#{status_of(p)}">← {esc(site["title"])}</a></p>\n'
@@ -664,11 +789,11 @@ def story_page(p, site):
                 else:
                     rows.append(f'<div class="v" id="v{si}-{i}" data-k="{key(v["s"])}"><span class="num">{ar(i)}</span><span class="s">{esc(v["s"])}</span><span class="a">{esc(v["a"])}</span><span></span></div>')
             out.append('<div class="poem">' + "\n".join(rows) + '</div>')
-    main = (status_seg(p) + '\n<div class="bar">\n<input id="q" type="search" placeholder="ابحث في النص والشرح" aria-label="بحث">\n'
+    main = (status_seg(p) + '\n' + REV_BAR + '<div class="bar">\n<input id="q" type="search" placeholder="ابحث في النص والشرح" aria-label="بحث">\n'
             '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n' + DEL_BTN +
-            f'<span class="count" id="count" data-unit="{p.get("unit","جمل")}"></span>\n</div>\n' + DEL_BAR + err_bar(p, "البيت أو الجملة") + "\n".join(out)
+            f'<span class="count" id="count" data-unit="{p.get("unit","جمل")}"></span>\n</div>\n' + DEL_BAR + err_bar(p, "البيت أو الجملة") + "\n".join(out) + REV_BAR
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
-    return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main, ERR_LIB + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS, ERR_CSS + DEL_CSS + ST_CSS)
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main, ERR_LIB + ERR_JS + DEL_JS + ST_LIB + REV_LIB + REV_PAGE_JS + ST_PAGE_JS, ERR_CSS + DEL_CSS + ST_CSS + REV_CSS)
 
 def index_page(poems, site):
     header = f'<h1>{esc(site["title"])}</h1>\n<p>{esc(site["tagline"])}</p>'
@@ -686,7 +811,7 @@ def index_page(poems, site):
                     f'<div class="info">{meta_line({**p,"poet":None})}</div>')
         return (f'<div class="cardw"><a class="card" href="{p["slug"]}.html">{body}{note}</a>{status_seg(p)}</div>')
     cards = "\n".join(card(p) for p in poems)
-    main = ('<nav class="choose" id="choose">'
+    main = ('<section class="wird" id="wird" aria-label="ورد اليوم"></section>\n<nav class="choose" id="choose">'
             + "".join(f'<a class="door" href="#{s}"><span class="dt">{name}</span><span class="dn" id="c-{s}"></span><span class="dd">{dd}</span></a>' for s, name, dd in STATUSES) +
             '<a class="door" href="errors.html"><span class="dt">أخطاء التسميع</span><span class="dn" id="c-err"></span><span class="dd">الأبيات التي أخطأت فيها وعدد المرات</span></a>'
             '</nav>\n'
@@ -701,7 +826,7 @@ def index_page(poems, site):
             '<div id="pool" hidden>' + cards + '</div>'
             '<div class="inst" id="inst" hidden><span class="it"></span>'
             '<button type="button" class="ib" hidden>ثبّت التطبيق</button><button type="button" class="ix" aria-label="إغلاق">×</button></div>')
-    return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات في ثلاث خانات، المحفوظ وقيد الحفظ والمراجعة، يُنقل النص بينها بضغطة، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main, ERR_LIB + ST_LIB + INDEX_JS + INDEX_ERR_JS, ERR_CSS + ST_CSS + INDEX_CSS)
+    return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات في ثلاث خانات، المحفوظ وقيد الحفظ والمراجعة، يُنقل النص بينها بضغطة، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main, ERR_LIB + ST_LIB + REV_LIB + INDEX_JS + INDEX_ERR_JS + WIRD_JS, ERR_CSS + ST_CSS + REV_CSS + INDEX_CSS + WIRD_CSS)
 
 INDEX_CSS = r"""
 .inst{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--lap);color:#f4ead2;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;font-size:15px;box-shadow:0 6px 24px #0005;max-width:620px;margin:0 auto}
@@ -741,7 +866,7 @@ const N=s=>s.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,
 function filter(){const c=cur();if(!c)return;const box=document.getElementById(c),t=N(q.value.trim());let n=0,all=box.children.length;
  [...box.children].forEach(w=>{const ok=!t||N(w.querySelector('.card').textContent).includes(t);w.hidden=!ok;if(ok)n++;});
  count.textContent=n===all?ar(all)+' صفحة':ar(n)+' من '+ar(all);}
-function route(){const c=cur();choose.hidden=!!c;view.hidden=!c;
+function route(){const c=cur();choose.hidden=document.getElementById('wird').hidden=!!c;view.hidden=!c;
  ST.ids.forEach(id=>{document.getElementById(id).hidden=id!==c;});
  document.querySelectorAll('.tab').forEach(a=>a.classList.toggle('on',a.dataset.t===c));
  if(c){q.value='';filter();}window.scrollTo(0,0);}

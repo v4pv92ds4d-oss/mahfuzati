@@ -166,6 +166,15 @@ body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
 .seg button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
 .wrap>.seg{max-width:420px;margin:18px 0 0}
 @media print{.seg{display:none}}
+
+.rvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0;font-size:15.5px;color:var(--mut)}
+.rvb{display:flex;flex-wrap:wrap;gap:8px}
+.rvbtn{font:600 15px "Noto Naskh Arabic",serif;min-height:44px;padding:0 16px;border:1px solid var(--gold);border-radius:6px;background:none;color:var(--ink);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.rvbtn[aria-pressed=true]{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
+.rvbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.late{color:var(--err);font-weight:600}
+.pt{display:block;scroll-margin-top:12px}
+@media print{.rvbar{display:none}}
 </style>
 </head>
 <body>
@@ -178,7 +187,8 @@ body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
 <svg class="border" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id="st" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#13294b"/><g fill="none" stroke="#d4a94a" stroke-width="1.2"><rect x="8" y="8" width="14" height="14"/><rect x="8" y="8" width="14" height="14" transform="rotate(45 15 15)"/><circle cx="15" cy="15" r="2.5" fill="#d4a94a"/><path d="M0 15H4M26 15H30"/></g></pattern></defs><rect width="100%" height="30" fill="url(#st)"/><path d="M0 0.75H10000M0 29.25H10000" stroke="#d4a94a" stroke-width="1.5"/></svg>
 </header>
 <main class="wrap">
-<div class="seg" role="group" aria-label="خانة «معلّقة عنترة بن شدّاد»" data-slug="antara" data-st="done"><button type="button" data-v="done" aria-pressed="true">المحفوظ</button><button type="button" data-v="learning" aria-pressed="false">قيد الحفظ</button><button type="button" data-v="review" aria-pressed="false">المراجعة</button></div>
+<div class="seg" role="group" aria-label="خانة «معلّقة عنترة بن شدّاد»" data-slug="antara" data-st="done" data-title="معلّقة عنترة بن شدّاد" data-rv="[[41, &quot;الأبيات ١–٣٦&quot;], [41, &quot;الأبيات ٣٧–٧٧&quot;]]"><button type="button" data-v="done" aria-pressed="true">المحفوظ</button><button type="button" data-v="learning" aria-pressed="false">قيد الحفظ</button><button type="button" data-v="review" aria-pressed="false">المراجعة</button></div>
+<div class="rvbar" hidden><span class="rvt"></span><span class="rvb"></span></div>
 <div class="intro"><b>من خبر القصيدة في الملف:</b> … الأحضر البأس ، وأفي المغنم وأعف عند المسألة ، وأجود بما ملكت يدي ، وأفضل الخطة الصمعاء . قال له الرجل : أنا أشعر منك قال : ستعلم ذلك ، فقال عنترة يذكر قتل معاوية بن نزال ، وهي أول كلمة قالها ، وكانت العرب تسمي هذه القصيدة المذهبة :</div>
 <div class="bar">
 <input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">
@@ -233,6 +243,7 @@ body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
 <details class="b" id="b39" data-item data-k="ba47b986"><summary><span class="num" title="رواية الشرح: «ينباع من ذِفْرى غَضوب حُرَّةٍ … زيافَة مِثْلِ الْفَنِيقِ المُقْرَم»">٣٤</span><span class="s">يَنباعُ مِن ذِفرَى غضوبٍ جَسرةٍ</span><span class="a">زيّافةٍ مِّثلِ الفَنيقِ المُكدَمِ</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><span class="tag z">رواية الشرح: «ينباع من ذِفْرى غَضوب حُرَّةٍ … زيافَة مِثْلِ الْفَنِيقِ المُقْرَم»</span><p>وقوله ينباع من ذفری غضوب أي يسيل من ذفرى هذه الناقة وأصله من بلمج ينبوع وكان ابن كيسان يقول : يقال نبع ينبع وينبع فأشبع الفتحة فقال ينباع . والذفرى أصل القفا والأذن وجعلها غضوباً لنشاطها . والحرة الكريمة والزيافة المسرعة والفنيق الفحل من الإبل والمقرم الذي نحي عن الركوب واتخذ فحلا لكرمه</p></div></details>
 <details class="b" id="b40" data-item data-k="d9867896"><summary><span class="num" title="">٣٥</span><span class="s">إنْ تُغدِفيْ دوني القِناعَ فإنّني</span><span class="a">طَبٌّ بأخذِ الفارسِ المُستلئِمِ</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><p>قوله : إن تغدفي : أي ترسلي قناعك ( إذا رأيتني ) . والطب الرفيق بالشيء العالم بمحاولته. والمستلئم المتسلح ، ويقال : هو اللابس اللأمة وهي الدرع ويقال : اللأمة السلاح كله ،</p></div></details>
 <details class="b" id="b41" data-item data-k="6a522f4f"><summary><span class="num" title="">٣٦</span><span class="s">أَثني عليّ بما عَلِمتِ فإنّني</span><span class="a">سَمحٌ مُّخالطتيْ إذا لم أُظلَمِ</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><p>وقوله : سمح مخالقتي أي سهل معاشرتي وحقيقة المخالقة أن يظهر خلقاً مثل ما يظهر له . وقوله : إذا لم أظلم أي أحتمل الأمور وإن شقت علي ، ما لم أنل بظلم وذل .</p></div></details>
+<span class="pt" id="p2"></span>
 <details class="b" id="b42" data-item data-k="82f7f6f7"><summary><span class="num" title="">٣٧</span><span class="s">فإذا ظُلِمتُ فإنّ ظُلْميْ باسلٌ</span><span class="a">مُرٌّ مَّذاقتُهُ كطَعمِ العَلقَمِ</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><p>الباسل الشديد ويقال : هو الكريه المنظر . والعلقم : الحنظل الأصفر الذي ( ليس ) فيه خطوط وهو أشد بمرارته .</p></div></details>
 <details class="b" id="b43" data-item data-k="80f41cc8"><summary><span class="num" title="">٣٨</span><span class="s">ولقد شَّرِبتُ مِن المُدامةِ بعدَ ما</span><span class="a">ركدَ الهواجرُ بالمَشوفِ المُعلَمِ</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><p>وقوله : شربت من المدامة يعني ( الخمر ) التي أطيل حبسها وأديمت في دنها . وقوله : ركد الهواجر سكنت وذلك عند قائم الظهيرة ، وإنما يريد ( شربه ) بالعشي ، وقوله بالمشوف ( المعلم يعني الدينار الذي حلي وزين أو الدرهم برده ورداوه والمعلم الذي عليه علامة ) ويقال المشوف المجلو</p></div></details>
 <details class="b" id="b44" data-item data-k="ec7e229d"><summary><span class="num" title="">٣٩</span><span class="s">بزُجاجةٍ صَفراءَ ذاتِ أَسِرّةٍ</span><span class="a">قُرِنتْ بأزهرَ في الشِّمالِ مُفدَّمِ</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><p>قوله : بزجاجة أي في زجاجة . يريد ولقد شربت في زجاجة ( ذات ) أسرة . والأسرة طرائق في الشراب ( عند المزج ) وأصل الأسرة الخطوط التي في الكف وأراد بالأزهر إبريقاً أبيض براقاً . والمفدم الذي عليه فدام وهي خرقة تشد على فم الإبريق . وقوله : في الشمال يعني في شمال الساقي . والمفدم من نعت الأزهر وجعل الزجاجة صفراء لصفوة الخمر ،</p></div></details>
@@ -275,6 +286,7 @@ body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
 <details class="b" id="b81" data-item data-k="c8bee55f"><summary><span class="num" title="">٧٦</span><span class="s">الشّاتِمَيْ عِرضِيْ ولم أشتِمهما</span><span class="a">والنّاذرَينِ إذا لَمَ القَهما دَمي</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><span class="tag z">البيت وشرحه من شرح الزوزني</span><p>يقول: اللذان يشتمان عرضي ولم أشتمهما أنا، والموجبان على أنفسهما سفك دمي إذا لم أرهما، يريد أنهما يتواعدنه حال غيبته فأما في حال الحضور فلا يتجاسران عليه.</p></div></details>
 <details class="b" id="b82" data-item data-k="b7c87d0d"><summary><span class="num" title="">٧٧</span><span class="s">إن يَّفعَلا فلقد تَّركتُ أباهما</span><span class="a">جزَرَ السِّباعِ وكلِّ نَسرٍ قَشعَمِ</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><span class="tag z">البيت وشرحه من شرح الزوزني</span><p>يقول: إن يشتماني لم أستغرب منهما ذلك؛ فإني قتلت أباهما وصيرته جزَر السباع وكل نسرٍ مُسِنٍّ.</p></div></details>
 </div>
+<div class="rvbar" hidden><span class="rvt"></span><span class="rvb"></span></div>
 <p class="foot">ضُبطت ألفاظ الأبيات على نسختك («معلقة عنترة 2»، ٧٧ بيتًا، وفيها نقل البيت «بطلٍ كأن ثيابه» إلى موضعه على رواية الشنتمري، وإصلاح ترتيب الأبيات ٧٠–٧٢ على الزوزني وابن ميمون، وحذف آخر بيتين عند ابن الأنباري)، وترتيبها موافق لترتيب الطبعة المشروحة. والأبيات الخمسة الملوّنة (أعياك رسم الدار، ولقد حبست بها طويلا ناقتي، دار لآنسة غضيض طرفها، وكأنما نظرت بعيني شادن، أو عاتقا من أذرعات) زيادات في الطبعة المشروحة ليست في نسختك. وحيث اختلف لفظ نسختك عن لفظ البيت في الطبعة المشروحة اختلافًا يمسّ الشرح، وُضع لفظ الطبعة فوق الشرح بعنوان «رواية الشرح». أما الشرح فمن الملف المرفوع (طبعة محققة، ص ١٨٢–٢١٧) للأبيات ١–٧٥ بترقيم الطبعة، مع حذف أرقام الحواشي وإحالات النسخ؛ وشرح البيتين ٧٤–٧٥ والأبيات ٧٦–٨٢ بترقيمها منقول من: الزوزني، أبو عبد الله (ت ٤٨٦هـ)، شرح المعلقات السبع، ص ٢٦٣–٢٦٥ (المكتبة الشاملة، الكتاب ١١٢٥٣). وأول شرح البيت ٦٨ بترقيم الطبعة غير موجود في الملف. حواشي المحقق غير منقولة.</p>
 </main>
 <script>
@@ -441,6 +453,49 @@ segs.forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button'
  const ok=set(g,v);ERR.toast('نُقل إلى «'+names[v]+'»'+(ok?'':' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>set(g,was));}));
 addEventListener('pageshow',e=>{if(e.persisted)paint();});addEventListener('storage',e=>{if(e.key===K||e.key===null)paint();});
 return{ids:Object.keys(names),get,paint};})();
+</script><script>
+const REV=(()=>{const K='mahfuzati-review',KW='mahfuzati-wird',WEEK=7,mem={};
+const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem[k]||{};}};
+const write=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);};
+const segs=[...document.querySelectorAll('.seg')];
+const texts=segs.map(g=>{const slug=g.dataset.slug,parts=JSON.parse(g.dataset.rv);
+ return{slug,g,title:g.dataset.title,units:parts.map(([n,label],i)=>({key:slug+':'+i,slug,i,n,label,title:g.dataset.title,href:slug+'.html'+(i?'#p'+(i+1):'')}))};});
+const inScope=t=>ST.get(t.g)!=='learning';
+const pair=(u,d=read(K))=>(d[u.slug]||[])[u.i]||[null,null];
+const last=(u,d)=>pair(u,d)[0];
+const done=u=>last(u)===today();
+function put(u,p){const d=read(K),a=d[u.slug]||(d[u.slug]=[]);for(let j=0;j<=u.i;j++)a[j]=a[j]||[null,null];a[u.i]=p;const ok=write(K,d);document.dispatchEvent(new Event('reviewchange'));return ok;}
+// ضغطة تسجّل مراجعة اليوم، وضغطة ثانية في اليوم نفسه تعيد التاريخ السابق
+function toggle(u){const was=pair(u),t=today(),on=was[0]!==t,ok=put(u,on?[t,was[0]]:[was[1],null]);
+ const w=read(KW),left=w.day===t?w.units.filter(k=>{const[s,i]=k.split(':');return((read(K)[s]||[])[i]||[])[0]!==t;}).length:0,inW=w.day===t&&w.units.includes(u.key);
+ ERR.toast((on?'سُجّلت المراجعة اليوم':'أُلغيت مراجعة اليوم')+(on&&inW?(left?'. بقي من ورد اليوم '+ERR.ar(left):'. أتممتَ ورد اليوم'):'')+(ok?'':' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>put(u,was));}
+// ورد اليوم: الأقرب موعدًا أولًا ثم الأكثر أخطاءً، بقدر من الأبيات يكفي لئلا يتجاوز قسمٌ سبعة أيام،
+// ولا يزيد اليوم على ضعف المعدّل (أو ٦٠ بيتًا)، فإن تراكم المتأخر وُزّع على أيام. يُحسب مرة في اليوم، ويُعاد إن تغيّر ما في الخانات
+function plan(){const D=today(),units=texts.filter(inScope).flatMap(t=>t.units),sig=units.map(u=>u.key).join(),w=read(KW),by=new Map(units.map(u=>[u.key,u]));
+ if(w.day===D&&w.sig===sig)return w.units.map(k=>by.get(k)).filter(Boolean);
+ const d=read(K),old=w.start||{},start={},er=ERR.view(),keep=w.day===D?units.filter(u=>w.units.includes(u.key)&&last(u,d)===D):[];
+ const rows=units.filter(u=>!keep.includes(u)).map(u=>{const l=last(u,d);if(l==null)start[u.key]=old[u.key]??D;return{u,left:(l==null?start[u.key]+WEEK-1:l+WEEK)-D,e:ERR.sum(er[u.slug])};})
+  .sort((a,b)=>a.left-b.left||b.e-a.e);
+ const sum=a=>a.reduce((t,u)=>t+u.n,0),cap=Math.max(60,2*sum(units)/WEEK),pick=[...keep];let got=sum(keep),cum=got,load=0;
+ rows.forEach(r=>{cum+=r.u.n;load=Math.max(load,cum/(Math.max(0,r.left)+1));});load=Math.min(load,cap);
+ rows.forEach(r=>{if(r.left<=0?!got||got+r.u.n<=cap:load-got>r.u.n/2){pick.push(r.u);got+=r.u.n;}});
+ write(KW,{day:D,sig,units:pick.map(u=>u.key),start});return pick;}
+const ageOf=us=>{const d=read(K),l=us.map(u=>last(u,d));return l.includes(null)?null:today()-Math.min(...l);};
+const ago=n=>n<=0?'اليوم':n===1?'أمس':'قبل '+ERR.plural(n,'يوم','يومين','أيام','يومًا','يوم');
+const label=n=>n==null?'لم تُسجَّل مراجعته بعد':'آخر مراجعة: '+ago(n);
+const late=n=>n!=null&&n>WEEK;
+function button(u,text){const b=document.createElement('button');b.type='button';b.className='rvbtn';const on=done(u);b.setAttribute('aria-pressed',on);
+ b.textContent=(on?'✓ ':'')+text;b.onclick=()=>toggle(u);return b;}
+// التطبيق المثبَّت يبقى مفتوحًا أيامًا، فيُعاد الرسم عند العودة إليه وعند كل تغيير
+function watch(f){['reviewchange','statuschange'].forEach(e=>document.addEventListener(e,f));document.addEventListener('visibilitychange',()=>{if(!document.hidden)f();});
+ addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KW||e.key===null)f();});}
+return{texts,inScope,plan,done,last,toggle,ageOf,label,late,button,watch,today};})();
+</script><script>
+{const t=REV.texts[0],bars=[...document.querySelectorAll('.rvbar')];
+const paint=()=>{const n=REV.ageOf(t.units);bars.forEach(b=>{b.hidden=!REV.inScope(t);const s=b.querySelector('.rvt');s.textContent=REV.label(n);s.classList.toggle('late',REV.late(n));
+ b.querySelector('.rvb').replaceChildren(...t.units.map(u=>REV.button(u,u.label?'راجعتُ '+u.label:'راجعتُه')));});};
+paint();REV.watch(paint);}
 </script><script>
 {const g=document.querySelector('.wrap>.seg'),a=document.querySelector('.crumb a');document.addEventListener('statuschange',()=>{a.hash=ST.get(g);});ST.paint();}
 </script>
