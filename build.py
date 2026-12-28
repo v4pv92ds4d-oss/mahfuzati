@@ -398,11 +398,41 @@ ERR_CSS = r"""
 [data-k] .num:active{background:color-mix(in srgb,var(--err) 22%,transparent)}
 [data-k] .num:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .num[data-e]::before{content:attr(data-e);box-sizing:border-box;position:absolute;top:-9px;inset-inline-start:-9px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--err);color:#fff;font:700 13px/18px Amiri,serif;text-align:center}
-.ebar{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 10px;color:var(--mut);font-size:15px}
-.ebar a{color:var(--gold);font-weight:600;white-space:nowrap}
+.ebar{margin:0 0 6px;color:var(--mut);font-size:15px}
 .toast{position:fixed;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;background:var(--lap);color:#f4ead2;border:1px solid var(--gold);border-radius:10px;padding:8px 16px;font-size:15.5px;box-shadow:0 6px 24px #0005}
 .toast button{font:700 15px "Noto Naskh Arabic",serif;background:none;border:0;color:#f1d58e;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 6px}
-@media print{.ebar,.toast,.num[data-e]::before{display:none}}
+@media print{.ebar,.epanel,.toast,.num[data-e]::before{display:none}}
+"""
+
+ERR_LIST_CSS = r"""
+.ebox{border-top:3px double var(--gold);border-bottom:3px double var(--gold);background:var(--row);padding:4px 0}
+.ez{font:600 14px "Noto Naskh Arabic",serif;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:4px;background:none;color:var(--mut);cursor:pointer}
+.epanel,.epoem{border:1px solid var(--rule);border-radius:6px;background:var(--row);margin:0 0 12px}
+:is(.epanel,.epoem)>summary{list-style:none;display:flex;align-items:center;gap:4px 12px;min-height:46px;padding:6px 14px;cursor:pointer;font-weight:600}
+:is(.epanel,.epoem)>summary::-webkit-details-marker{display:none}
+:is(.epanel,.epoem)>summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+:is(.epanel,.epoem)>summary .mk{margin-inline-start:auto;flex:none;font-style:normal}
+:is(.epanel,.epoem)[open]>summary .mk{transform:rotate(180deg)}
+.epanel>summary b{color:var(--mut);font-weight:400}
+.epanel>summary b.has{min-width:26px;height:24px;padding:0 7px;border-radius:12px;background:var(--err);color:#fff;font:700 16px/24px Amiri,serif;text-align:center}
+:is(.epanel,.epoem) .ebox{border-bottom:1px solid var(--rule)}
+.epanel .empty{padding:0 14px 10px;margin:0;text-align:start}
+.eend{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px}
+.eend a{color:var(--gold);font-weight:600}
+body:is(.reciting,.trimming) .epanel{display:none}
+:is(.b,.v).found{box-shadow:inset 0 0 0 2px var(--gold)}
+.e{display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:0 18px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--rule)}
+.e:last-child{border-bottom:0}
+.e a{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:center;text-decoration:none;font:400 21px/1.9 Amiri,serif}
+.e a.t{grid-template-columns:38px minmax(0,1fr)}
+.e .a{text-align:end}
+.ec{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ec b{min-width:26px;height:24px;padding:0 6px;border-radius:12px;background:var(--err);color:#fff;font:700 16px/24px Amiri,serif;text-align:center}
+.ec button{position:relative;width:28px;height:24px;border:1px solid var(--rule);border-radius:4px;background:none;color:var(--ink);font:700 17px/1 Amiri,serif;padding:0;cursor:pointer}
+.ec button::after{content:"";position:absolute;inset:-4px -10px -10px}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+@media(max-width:700px){.e{gap:0 10px;padding:8px;grid-template-columns:minmax(0,1fr) 26px}.e a,.e a.t{grid-template-columns:30px minmax(0,1fr);gap:0 10px;font-size:19px}
+ .e .s{grid-column:2;grid-row:1}.e .a{grid-column:2;grid-row:2}.e .num{grid-column:1;grid-row:1}}
 """
 
 # مشترك بين صفحات النصوص وصفحة الأخطاء والصفحة الرئيسة
@@ -410,7 +440,7 @@ ERR_LIB = r"""<script>
 const ERR=(()=>{const K='mahfuzati-errors',ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 let mem={};
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(K)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem;}};
-const save=d=>{mem=d;try{localStorage.setItem(K,JSON.stringify(d));return true;}catch(_){return false;}};
+const save=d=>{mem=d;let ok=true;try{localStorage.setItem(K,JSON.stringify(d));}catch(_){ok=false;}document.dispatchEvent(new Event('errorschange'));return ok;};
 // الأبيات المحذوفة من العرض: {slug: {مفتاح البيت: 1}}. view = الأخطاء بلا أبيات محذوفة، وأعدادها باقية في المخزن حتى تُسترجع
 const KD='mahfuzati-hidden';let memD={};
 const gone=()=>{try{const v=JSON.parse(localStorage.getItem(KD)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return memD;}};
@@ -424,20 +454,43 @@ function toast(text,undo){if(!box){box=document.createElement('div');box.classNa
  box.textContent='';const t=document.createElement('span');t.textContent=text;box.append(t);
  if(undo){const b=document.createElement('button');b.type='button';b.textContent='تراجع';b.onclick=()=>{box.hidden=true;undo();};box.append(b);}
  box.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{box.hidden=true;},6000);}
-const watch=f=>{addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KD||e.key===null)f();});};
+const watch=f=>{document.addEventListener('errorschange',f);addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KD||e.key===null)f();});};
 return{ar,load,save,gone,saveGone,view,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
 </script>"""
 
+# قائمة الأبيات المخطأ فيها لقصيدة واحدة، بعددها وزر الإنقاص: مشتركة بين صفحة النص والصفحة الرئيسة وصفحة الأخطاء. توضع بعد ERR_LIB
+ERR_LIST = r"""<script>
+const ELIST=(()=>{const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const verses=(n,w)=>w==='الجملة'?ERR.plural(n,'جملة واحدة','جملتين','جمل','جملةً','جملة'):ERR.plural(n,'بيت واحد','بيتين','أبيات','بيتًا','بيت');
+function change(text,f){const before=JSON.stringify(ERR.load()),d=ERR.load();f(d);ERR.save(d);ERR.toast(text,()=>{ERR.save(JSON.parse(before));});}
+const info=o=>{const rs=Object.values(o),ws=new Set(rs.map(r=>r.w));return ERR.errs(ERR.sum(o))+' في '+(ws.size>1?ERR.ar(rs.length)+' من الأبيات والجمل':verses(rs.length,rs[0].w));};
+function zero(s,o,name){const z=mk('button','ez','صفّر العدّاد');z.type='button';z.onclick=()=>change('صُفّر عدّاد «'+name+'»',m=>{Object.keys(o).forEach(k=>{delete m[s][k];});if(!Object.keys(m[s]).length)delete m[s];});return z;}
+function rows(s,o,byN,page){const box=mk('div','ebox');
+ Object.entries(o).sort((x,y)=>(byN?y[1].n-x[1].n:0)||x[1].o-y[1].o).forEach(([k,r])=>{const e=mk('div','e'),a=mk('a',r.a?'':'t');a.href=page+'#'+r.i;a.append(mk('span','num',r.l),mk('span','s',r.s));if(r.a)a.append(mk('span','a',r.a));
+  const c=mk('div','ec'),n=mk('b','',ERR.ar(r.n));n.title=ERR.errs(r.n);const b=mk('button','','−');b.type='button';b.setAttribute('aria-label','أنقص خطأً من '+r.w+' '+r.l);
+  b.onclick=()=>change(r.w+' '+r.l+': '+ERR.errs(r.n-1),m=>{const x=m[s]&&m[s][k];if(!x)return;if(--x.n<1)delete m[s][k];if(!Object.keys(m[s]).length)delete m[s];});
+  c.append(n,b);e.append(a,c);box.append(e);});return box;}
+return{mk,info,zero,rows};})();
+</script>"""
+
 ERR_JS = r"""<script>
-{const bar=document.getElementById('ebar'),slug=bar.dataset.slug,link=bar.querySelector('a');
+{const bar=document.getElementById('ebar'),slug=bar.dataset.slug,panel=document.getElementById('epanel'),box=panel.querySelector('.ein'),poem=document.querySelector('.poem');
 const rows=[...document.querySelectorAll('[data-k]')].map((el,o)=>{const num=el.querySelector('.num'),t=c=>{const x=el.querySelector(c);return x?x.textContent.trim():'';};
  return{el,num,k:el.dataset.k,snap:{s:t('.s')||t('.t'),a:t('.a'),l:num.textContent.trim(),w:el.dataset.w||'البيت',i:el.id,o}};});
 function paint(){const m=ERR.load()[slug]||{};rows.forEach(r=>{const n=(m[r.k]||{}).n||0;if(n)r.num.dataset.e=ERR.ar(n);else delete r.num.dataset.e;
   r.num.setAttribute('aria-label',r.snap.w+' '+r.snap.l+'، '+ERR.errs(n)+'. اضغط لإضافة خطأ');});
- const t=ERR.sum(ERR.view()[slug]);link.textContent='أخطاء هذه الصفحة: '+(t?ERR.ar(t):'لا شيء');}
+ const v=ERR.view()[slug],t=ERR.sum(v),y=poem.getBoundingClientRect().top,above=panel.getBoundingClientRect().bottom<0,cnt=panel.querySelector('b');
+ cnt.textContent=t?ERR.ar(t):'لا شيء';cnt.classList.toggle('has',!!t);
+ if(t){const f=ELIST.mk('div','eend'),all=ELIST.mk('a','','أخطاء القصائد كلها');all.href='index.html#errors';f.append(ELIST.zero(slug,v,panel.dataset.title),all);box.replaceChildren(ELIST.rows(slug,v,true,''),f);}
+ else box.replaceChildren(ELIST.mk('p','empty','لا أخطاء مسجّلة هنا بعد.'));
+ // القائمة فوق الأبيات، فإن كانت مفتوحة خارج الشاشة فلا تزحزح البيت الذي بين يديك
+ if(above)scrollBy({top:poem.getBoundingClientRect().top-y,behavior:'instant'});}
+box.addEventListener('click',e=>{const a=e.target.closest('.e a');if(!a)return;const el=document.getElementById(a.hash.slice(1));if(!el)return;e.preventDefault();
+ if(el.hidden){const q=document.getElementById('q');q.value='';q.dispatchEvent(new Event('input'));}
+ el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});el.classList.add('found');setTimeout(()=>el.classList.remove('found'),2500);});
 function add(r,by){const d=ERR.load(),m=d[slug]||(d[slug]={}),n=Math.max(0,((m[r.k]||{}).n||0)+by);
  if(n)m[r.k]={...r.snap,n};else delete m[r.k];if(!Object.keys(m).length)delete d[slug];
- const ok=ERR.save(d);paint();return[n,ok];}
+ return[n,ERR.save(d)];}
 rows.forEach(r=>{r.num.setAttribute('role','button');r.num.tabIndex=0;
  const hit=e=>{if(document.body.classList.contains('listening'))return;e.preventDefault();e.stopPropagation();const[n,ok]=add(r,1);
   ERR.toast(r.snap.w+' '+r.snap.l+': '+ERR.errs(n)+(ok?'':' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>add(r,-1));};
@@ -449,8 +502,9 @@ paint();ERR.watch(paint);document.addEventListener('verseschange',paint);}
 </script>"""
 
 def err_bar(p, what="البيت"):
-    return (f'<div class="ebar" id="ebar" data-slug="{p["slug"]}"><span>اضغط رقم {what} كلما أخطأت في تسميعه.</span>'
-            f'<a href="errors.html#{p["slug"]}"></a></div>\n')
+    title = "أخطاء هذه القصيدة" if what == "البيت" else "أخطاء هذه الصفحة"
+    return (f'<div class="ebar" id="ebar" data-slug="{p["slug"]}">اضغط رقم {what} كلما أخطأت في تسميعه.</div>\n'
+            f'<details class="epanel" id="epanel" data-title="{esc(p["title"])}"><summary><span>{title}</span><b></b><i class="mk" aria-hidden="true">▾</i></summary><div class="ein"></div></details>\n')
 
 # حذف البيت: زر «حذف أبيات» يفتح وضعًا يصير فيه موضع ▾ في كل بيت زرَّ ✕ (في الخانة نفسها، فلا يتغير عرض البيت ولا خطه).
 # الحذف إخفاء في هذا الجهاز (localStorage، المفتاح mahfuzati-hidden) لا من data/، والبيت المحذوف يظهر باهتًا في الوضع نفسه وزره ↩ للاسترجاع.
@@ -550,49 +604,26 @@ def errors_page(poems, site):
             'والتطبيق المثبَّت على الشاشة الرئيسية له عدّاد مستقل عن المتصفح.</p>'
             f'<script type="application/json" id="enames">{names}</script>')
     return page(f'أخطاء التسميع · {site["title"]}', "صفحة تجمع الأبيات التي أخطأ المستخدم في تسميعها وعدد مرات الخطأ في كل بيت، مقسومة على القصائد.",
-                header, main, ERR_LIB + ERRORS_JS, ERR_CSS + ERRORS_CSS, js="")
+                header, main, ERR_LIB + ERR_LIST + ERRORS_JS, ERR_CSS + ERR_LIST_CSS + ERRORS_CSS, js="")
 
 ERRORS_CSS = r"""
 .bar button[aria-pressed=true]{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
 .eh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:26px 0 8px;scroll-margin-top:12px}
 .eh h2{font:700 24px/1.4 Amiri,serif;color:var(--gold);margin:0}.eh h2 a{text-decoration:none}
 .eh span{color:var(--mut);font-size:15px}
-.eh button{margin-inline-start:auto;font:600 14px "Noto Naskh Arabic",serif;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:4px;background:none;color:var(--mut);cursor:pointer}
-.e{display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:0 18px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--rule)}
-.e:last-child{border-bottom:0}
-.e a{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:center;text-decoration:none;font:400 21px/1.9 Amiri,serif}
-.e a.t{grid-template-columns:38px minmax(0,1fr)}
-.e .a{text-align:end}
-.ec{display:flex;flex-direction:column;align-items:center;gap:6px}
-.ec b{min-width:26px;height:24px;padding:0 6px;border-radius:12px;background:var(--err);color:#fff;font:700 16px/24px Amiri,serif;text-align:center}
-.ec button{position:relative;width:28px;height:24px;border:1px solid var(--rule);border-radius:4px;background:none;color:var(--ink);font:700 17px/1 Amiri,serif;padding:0;cursor:pointer}
-.ec button::after{content:"";position:absolute;inset:-4px -10px -10px}
-.empty{color:var(--mut);padding:30px 0;text-align:center}
-@media(max-width:700px){.e{gap:0 10px;padding:8px;grid-template-columns:minmax(0,1fr) 26px}.e a,.e a.t{grid-template-columns:30px minmax(0,1fr);gap:0 10px;font-size:19px}
- .e .s{grid-column:2;grid-row:1}.e .a{grid-column:2;grid-row:2}.e .num{grid-column:1;grid-row:1}}
+.eh .ez{margin-inline-start:auto}
 """
 
 ERRORS_JS = r"""<script>
 {const names=JSON.parse(document.getElementById('enames').textContent),list=document.getElementById('elist'),total=document.getElementById('etotal');
 const sn=document.getElementById('sortN'),so=document.getElementById('sortO');let byN=true;
-const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
-const verses=(n,w)=>w==='الجملة'?ERR.plural(n,'جملة واحدة','جملتين','جمل','جملةً','جملة'):ERR.plural(n,'بيت واحد','بيتين','أبيات','بيتًا','بيت');
-function change(text,f){const before=JSON.stringify(ERR.load()),d=ERR.load();f(d);ERR.save(d);draw();ERR.toast(text,()=>{ERR.save(JSON.parse(before));draw();});}
+const mk=ELIST.mk;
 function draw(){const d=ERR.view(),slugs=Object.keys(d).filter(s=>ERR.sum(d[s]));list.textContent='';
  slugs.sort((a,b)=>byN?ERR.sum(d[b])-ERR.sum(d[a]):Object.keys(names).indexOf(a)-Object.keys(names).indexOf(b));
  total.textContent=slugs.length?'المجموع: '+ERR.errs(ERR.all(d)):'';
  if(!slugs.length){list.append(mk('p','empty','لا أخطاء مسجّلة. افتح قصيدة واضغط رقم البيت كلما أخطأت في تسميعه.'));return;}
  slugs.forEach(s=>{const h=mk('div','eh');h.id=s;const h2=mk('h2'),l=mk('a','',names[s]||s);l.href=s+'.html';h2.append(l);
-  const rs=Object.entries(d[s]).sort((x,y)=>(byN?y[1].n-x[1].n:0)||x[1].o-y[1].o);
-  const z=mk('button','','صفّر العدّاد');z.type='button';z.onclick=()=>change('صُفّر عدّاد «'+(names[s]||s)+'»',m=>{rs.forEach(([k])=>{delete m[s][k];});if(!Object.keys(m[s]).length)delete m[s];});
-  const ws=new Set(rs.map(r=>r[1].w)),cnt=ws.size>1?ERR.ar(rs.length)+' من الأبيات والجمل':verses(rs.length,rs[0][1].w);
-  h.append(h2,mk('span','',ERR.errs(ERR.sum(d[s]))+' في '+cnt),z);
-  const box=mk('div','poem');
-  rs.forEach(([k,r])=>{const e=mk('div','e'),a=mk('a',r.a?'':'t');a.href=s+'.html#'+r.i;a.append(mk('span','num',r.l),mk('span','s',r.s));if(r.a)a.append(mk('span','a',r.a));
-   const c=mk('div','ec'),n=mk('b','',ERR.ar(r.n));n.title=ERR.errs(r.n);const b=mk('button','','−');b.type='button';b.setAttribute('aria-label','أنقص خطأً من '+r.w+' '+r.l);
-   b.onclick=()=>change(r.w+' '+r.l+': '+ERR.errs(r.n-1),m=>{const x=m[s]&&m[s][k];if(!x)return;if(--x.n<1)delete m[s][k];if(!Object.keys(m[s]).length)delete m[s];});
-   c.append(n,b);e.append(a,c);box.append(e);});
-  list.append(h,box);});}
+  h.append(h2,mk('span','',ELIST.info(d[s])),ELIST.zero(s,d[s],names[s]||s));list.append(h,ELIST.rows(s,d[s],byN,s+'.html'));});}
 const sort=v=>{byN=v;sn.setAttribute('aria-pressed',v);so.setAttribute('aria-pressed',!v);draw();};
 sn.onclick=()=>sort(true);so.onclick=()=>sort(false);
 draw();ERR.watch(draw);{const t=location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();}}
@@ -633,7 +664,7 @@ def poem_page(p, site):
             + RECITE_PANEL.format(pages=f'https://v4pv92ds4d-oss.github.io/mahfuzati/{p["slug"]}.html') + '\n' + DEL_BAR + err_bar(p)
             + f'<div class="poem">\n' + "\n".join(rows) + '\n</div>\n'
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
-    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS + ajs + ERR_LIB + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS, RECITE_CSS + (AUDIO_CSS if ajs else "") + ERR_CSS + DEL_CSS + ST_CSS)
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS + ajs + ERR_LIB + ERR_LIST + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS, RECITE_CSS + (AUDIO_CSS if ajs else "") + ERR_CSS + ERR_LIST_CSS + DEL_CSS + ST_CSS)
 
 def story_page(p, site):
     header = (f'<p class="crumb"><a href="index.html#{status_of(p)}">← {esc(site["title"])}</a></p>\n'
@@ -668,7 +699,7 @@ def story_page(p, site):
             '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n' + DEL_BTN +
             f'<span class="count" id="count" data-unit="{p.get("unit","جمل")}"></span>\n</div>\n' + DEL_BAR + err_bar(p, "البيت أو الجملة") + "\n".join(out)
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
-    return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main, ERR_LIB + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS, ERR_CSS + DEL_CSS + ST_CSS)
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main, ERR_LIB + ERR_LIST + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS, ERR_CSS + ERR_LIST_CSS + DEL_CSS + ST_CSS)
 
 def index_page(poems, site):
     header = f'<h1>{esc(site["title"])}</h1>\n<p>{esc(site["tagline"])}</p>'
@@ -688,8 +719,9 @@ def index_page(poems, site):
     cards = "\n".join(card(p) for p in poems)
     main = ('<nav class="choose" id="choose">'
             + "".join(f'<a class="door" href="#{s}"><span class="dt">{name}</span><span class="dn" id="c-{s}"></span><span class="dd">{dd}</span></a>' for s, name, dd in STATUSES) +
-            '<a class="door" href="errors.html"><span class="dt">أخطاء التسميع</span><span class="dn" id="c-err"></span><span class="dd">الأبيات التي أخطأت فيها وعدد المرات</span></a>'
+            '<a class="door" href="#errors"><span class="dt">أخطاء التسميع</span><span class="dn" id="c-err"></span><span class="dd">الأبيات التي أخطأت فيها وعدد المرات</span></a>'
             '</nav>\n'
+            '<section class="allerr" id="errors" aria-label="أخطاء التسميع في القصائد كلها"></section>\n'
             '<div class="view" id="view" hidden>'
             '<div class="tabs"><a href="#" class="back">← الصفحة الرئيسة</a>'
             + "".join(f'<a href="#{s}" class="tab" data-t="{s}">{name} <span id="n-{s}"></span></a>' for s, name, _ in STATUSES) + '</div>'
@@ -701,7 +733,7 @@ def index_page(poems, site):
             '<div id="pool" hidden>' + cards + '</div>'
             '<div class="inst" id="inst" hidden><span class="it"></span>'
             '<button type="button" class="ib" hidden>ثبّت التطبيق</button><button type="button" class="ix" aria-label="إغلاق">×</button></div>')
-    return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات في ثلاث خانات، المحفوظ وقيد الحفظ والمراجعة، يُنقل النص بينها بضغطة، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main, ERR_LIB + ST_LIB + INDEX_JS + INDEX_ERR_JS, ERR_CSS + ST_CSS + INDEX_CSS)
+    return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات في ثلاث خانات، المحفوظ وقيد الحفظ والمراجعة، يُنقل النص بينها بضغطة، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main, ERR_LIB + ST_LIB + INDEX_JS + ERR_LIST + INDEX_ERR_JS, ERR_CSS + ERR_LIST_CSS + ST_CSS + INDEX_CSS)
 
 INDEX_CSS = r"""
 .inst{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--lap);color:#f4ead2;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;font-size:15px;box-shadow:0 6px 24px #0005;max-width:620px;margin:0 auto}
@@ -724,6 +756,11 @@ INDEX_CSS = r"""
 .tabs a{text-decoration:none;font:600 16px "Noto Naskh Arabic",serif;padding:6px 14px;border-radius:4px;border:1px solid var(--rule);color:var(--ink)}
 .tabs a.on{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
 .tabs .back{border:0;color:var(--gold);padding-inline:0;margin-inline-end:auto}
+.allerr{margin:0 0 50px;scroll-margin-top:12px}
+.allerr h2{font:700 27px/1.4 Amiri,serif;color:var(--gold);margin:0}
+.allerr>p{color:var(--mut);font-size:15px;margin:0 0 12px}.allerr>p a{color:var(--gold);font-weight:600}
+.epoem>summary{flex-wrap:nowrap}.epoem>summary>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.epoem>summary b{font:700 20px/1.6 Amiri,serif}.epoem>summary small{color:var(--mut);font-size:14.5px;font-weight:400}
 @media(max-width:700px){.choose{gap:12px;margin-top:20px}.door{padding:24px 8px;text-align:center}.door .dt{font-size:27px}.door .dn{font-size:19px}.door .dd{font-size:14px}
  .tabs{gap:8px}.tabs .back{flex:0 0 100%}.tabs .tab{flex:1;padding:8px 2px;text-align:center;font-size:15px;white-space:nowrap}}
 """
@@ -760,7 +797,18 @@ if(box&&!sa&&!seen&&location.protocol==='https:'){const t=box.querySelector('.it
 </script>"""
 
 INDEX_ERR_JS = r"""<script>
-{const f=()=>{document.getElementById('c-err').textContent=ERR.errs(ERR.all(ERR.view()));};f();ERR.watch(f);}
+{const box=document.getElementById('errors'),mk=ELIST.mk,open=new Set(),view=document.getElementById('view');
+const names=Object.fromEntries([...document.querySelectorAll('.cardw')].map(w=>[w.querySelector('.seg').dataset.slug,w.querySelector('h2').firstChild.textContent.trim()]));
+function draw(){const d=ERR.view(),slugs=Object.keys(d).filter(s=>names[s]&&ERR.sum(d[s])).sort((a,b)=>ERR.sum(d[b])-ERR.sum(d[a])),t=slugs.reduce((n,s)=>n+ERR.sum(d[s]),0);
+ document.getElementById('c-err').textContent=ERR.errs(t);
+ const p=mk('p','',t?ERR.errs(t)+' في القصائد كلها. ':'لا أخطاء مسجّلة. افتح قصيدة واضغط رقم البيت كلما أخطأت في تسميعه.');
+ if(t){const l=mk('a','','اعرضها كلها في صفحة واحدة');l.href='errors.html';p.append(l);}
+ box.replaceChildren(mk('h2','','أخطاء التسميع'),p);
+ slugs.forEach(s=>{const e=mk('details','epoem'),h=mk('summary'),x=mk('span'),k=mk('i','mk','▾'),f=mk('div','eend'),l=mk('a','','افتح القصيدة');k.setAttribute('aria-hidden','true');l.href=s+'.html';
+  x.append(mk('b','',names[s]),mk('small','',ELIST.info(d[s])));h.append(x,k);f.append(ELIST.zero(s,d[s],names[s]),l);e.append(h,ELIST.rows(s,d[s],true,s+'.html'),f);
+  e.open=open.has(s);e.addEventListener('toggle',()=>{if(e.open)open.add(s);else open.delete(s);});box.append(e);});}
+const route=()=>{box.hidden=!view.hidden;if(location.hash==='#errors')box.scrollIntoView();};
+draw();ERR.watch(draw);route();addEventListener('hashchange',route);}
 </script>"""
 
 def main():
