@@ -135,10 +135,14 @@ body.reciting .b.cur summary{box-shadow:inset 0 0 0 2px var(--gold)}
 :root{--err:light-dark(#b3261e,#c9372c)}
 [data-k] .num{position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 [data-k] .num::after{content:"";position:absolute;inset:-9px}
+.has-err .num::after{inset-inline-end:0} /* لا يحجب الكلمة الأولى */
 [data-k] .num:active{background:color-mix(in srgb,var(--err) 22%,transparent)}
 [data-k] .num:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .num[data-e]::before{content:attr(data-e);box-sizing:border-box;position:absolute;top:-9px;inset-inline-start:-9px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--err);color:#fff;font:700 13px/18px Amiri,serif;text-align:center}
 .ebar{margin:0 0 6px;color:var(--mut);font-size:15px}
+.ew{border-radius:4px;transition:background .2s}
+.has-err .ew{cursor:pointer;touch-action:manipulation}
+body:not(.reciting) .ew.bad{color:light-dark(#b3261e,#ff9d92);background:color-mix(in srgb,var(--err) 16%,transparent)}
 .toast{position:fixed;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;background:var(--lap);color:#f4ead2;border:1px solid var(--gold);border-radius:10px;padding:8px 16px;font-size:15.5px;box-shadow:0 6px 24px #0005}
 .toast button{font:700 15px "Noto Naskh Arabic",serif;background:none;border:0;color:#f1d58e;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 6px}
 @media print{.ebar,.epanel,.toast,.num[data-e]::before{display:none}}
@@ -218,7 +222,7 @@ body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
 </div>
 <div class="rpanel" id="rpanel" hidden data-pages="https://v4pv92ds4d-oss.github.io/mahfuzati/farazdaq.html"><div>اضغط «ابدأ الكلام» وسمّع من حفظك: تظهر كل كلمة تنطقها صحيحة في موضعها، وتظهر الكلمة التي تتجاوزها بالأحمر. للبدء من بيت آخر اضغط على البيت. يعمل في Chrome وEdge وSafari، ويحتاج إلى اتصال بالإنترنت وإذن الميكروفون.</div><div class="rbtns"><button type="button" class="rstart pri">🎙 ابدأ الكلام</button><button type="button" class="rhint">اكشف البيت الحالي</button><button type="button" class="rskip">تجاوز كلمة</button><button type="button" class="rend">أنهِ وأظهر الملخص</button><button type="button" class="rreset">ابدأ من الأول</button></div><div class="rstat"></div><div class="rmsg" role="status"></div><div class="rheard"></div><div class="rsum" hidden></div></div>
 <div class="tbar" id="tbar" hidden><span>اضغط ✕ بجانب البيت لتحذفه من هذا الجهاز، و↩ لتسترجعه. أرقام الأبيات لا تتغير.</span><button type="button" id="untrim">استرجع المحذوف كله</button></div>
-<div class="ebar" id="ebar" data-slug="farazdaq">اضغط رقم البيت كلما أخطأت في تسميعه.</div>
+<div class="ebar" id="ebar" data-slug="farazdaq">اضغط رقم البيت كلما أخطأت في تسميعه، ثم اضغط الكلمة إن أردت تحديد موضع الخطأ.</div>
 <details class="epanel" id="epanel" data-title="عينية الفرزدق «منّا الذي اختير الرجال»"><summary><span>أخطاء هذه القصيدة</span><b></b><i class="mk" aria-hidden="true">▾</i></summary><div class="ein"></div></details>
 <div class="poem">
 <details class="b" id="b1" data-item data-k="971bc51c"><summary><span class="num" title="">١</span><span class="s">مِنّا الَّذي اختيرَ الرِّجالَ سَماحَةً</span><span class="a">وَخَيرًا إِذا هَبَّ الرِّياحُ الزَّعازِعُ</span><span class="mk" aria-label="الشرح">▾</span></summary><div class="full"><span class="tag z">رواية: «وجُودًا» عند سيبويه والنحاة</span><p class="src">تحصيل عين الذهب للأعلم الشنتمري (ص ٧٤)</p><p>«أرادَ اختِيرَ منَ الرِجالِ، فحَذَفَ وعَدّى على ما تَقَدّمَ. وَصَفَ قومَهُ بالجُودِ والكَرَمِ عندَ اشتدِادِ الزَمانِ وهُبوبِ الرياحِ الشديدة وهي الزَعازعُ، واحدتُها زَعْزاعٌ وزَعْزَعٌ وزُعْزُوعٌ، وإنّما أرادَ زَمَنَ الشتاءِ ووَقْتَ الجَدْبِ».</p><p>قلتُ: والبيت شاهد مشهور عند سيبويه (الكتاب ١/ ٣٩ في الشاملة) والنحاة على حذف «من» وتعدية «اختار» إلى مفعولين، وروايته عندهم: «وجُودًا إذا هبّ الرياح الزعازع»، ورواية أبي عبيدة وابن ميمون: «وخيرًا».</p></div></details>
@@ -360,6 +364,7 @@ const gone=()=>{try{const v=JSON.parse(localStorage.getItem(KD)||'{}');return v&
 const saveGone=d=>{memD=d;try{localStorage.setItem(KD,JSON.stringify(d));return true;}catch(_){return false;}};
 const view=()=>{const d=load(),g=gone();Object.keys(g).forEach(s=>{if(!d[s])return;Object.keys(g[s]).forEach(k=>{delete d[s][k];});if(!Object.keys(d[s]).length)delete d[s];});return d;};
 const plural=(n,one,two,few,many,hundred)=>{const r=n%100;return n===1?one:n===2?two:ar(n)+' '+(r>=3&&r<=10?few:r>=11?many:hundred);};
+const bare=t=>t.replace(/[^\u0621-\u063a\u0641-\u064a]/g,'');
 const errs=n=>n?plural(n,'خطأ واحد','خطآن','أخطاء','خطأً','خطأ'):'لا أخطاء';
 const sum=o=>Object.values(o||{}).reduce((t,r)=>t+r.n,0);
 let box=null,timer=0;
@@ -368,15 +373,17 @@ function toast(text,undo){if(!box){box=document.createElement('div');box.classNa
  if(undo){const b=document.createElement('button');b.type='button';b.textContent='تراجع';b.onclick=()=>{box.hidden=true;undo();};box.append(b);}
  box.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{box.hidden=true;},6000);}
 const watch=f=>{document.addEventListener('errorschange',f);addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KD||e.key===null)f();});};
-return{ar,load,save,gone,saveGone,view,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
+return{bare,ar,load,save,gone,saveGone,view,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
 </script><script>
 const ELIST=(()=>{const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 const verses=(n,w)=>w==='الجملة'?ERR.plural(n,'جملة واحدة','جملتين','جمل','جملةً','جملة'):ERR.plural(n,'بيت واحد','بيتين','أبيات','بيتًا','بيت');
 function change(text,f){const before=JSON.stringify(ERR.load()),d=ERR.load();f(d);ERR.save(d);ERR.toast(text,()=>{ERR.save(JSON.parse(before));});}
 const info=o=>{const rs=Object.values(o),ws=new Set(rs.map(r=>r.w));return ERR.errs(ERR.sum(o))+' في '+(ws.size>1?ERR.ar(rs.length)+' من الأبيات والجمل':verses(rs.length,rs[0].w));};
 function zero(s,o,name){const z=mk('button','ez','صفّر العدّاد');z.type='button';z.onclick=()=>change('صُفّر عدّاد «'+name+'»',m=>{Object.keys(o).forEach(k=>{delete m[s][k];});if(!Object.keys(m[s]).length)delete m[s];});return z;}
+// نص الشطر، والكلمات المعلَّمة فيه ملوّنة
+function words(cls,text,p,m){const e=mk('span',cls);if(!m)e.textContent=text;else{let i=0;text.split(/(\s+)/).forEach(t=>{if(!t.trim()){e.append(t);return;}e.append(m[p+i++]?mk('span','ew bad',t):t);});}return e;}
 function rows(s,o,byN,page){const box=mk('div','ebox');
- Object.entries(o).sort((x,y)=>(byN?y[1].n-x[1].n:0)||x[1].o-y[1].o).forEach(([k,r])=>{const e=mk('div','e'),a=mk('a',r.a?'':'t');a.href=page+'#'+r.i;a.append(mk('span','num',r.l),mk('span','s',r.s));if(r.a)a.append(mk('span','a',r.a));
+ Object.entries(o).sort((x,y)=>(byN?y[1].n-x[1].n:0)||x[1].o-y[1].o).forEach(([k,r])=>{const e=mk('div','e'),a=mk('a',r.a?'':'t');a.href=page+'#'+r.i;a.append(mk('span','num',r.l),words('s',r.s,'s',r.m));if(r.a)a.append(words('a',r.a,'a',r.m));
   const c=mk('div','ec'),n=mk('b','',ERR.ar(r.n));n.title=ERR.errs(r.n);const b=mk('button','','−');b.type='button';b.setAttribute('aria-label','أنقص خطأً من '+r.w+' '+r.l);
   b.onclick=()=>change(r.w+' '+r.l+': '+ERR.errs(r.n-1),m=>{const x=m[s]&&m[s][k];if(!x)return;if(--x.n<1)delete m[s][k];if(!Object.keys(m[s]).length)delete m[s];});
   c.append(n,b);e.append(a,c);box.append(e);});return box;}
@@ -385,7 +392,16 @@ return{mk,info,zero,rows};})();
 {const bar=document.getElementById('ebar'),slug=bar.dataset.slug,panel=document.getElementById('epanel'),box=panel.querySelector('.ein'),poem=document.querySelector('.poem');
 const rows=[...document.querySelectorAll('[data-k]')].map((el,o)=>{const num=el.querySelector('.num'),t=c=>{const x=el.querySelector(c);return x?x.textContent.trim():'';};
  return{el,num,k:el.dataset.k,snap:{s:t('.s')||t('.t'),a:t('.a'),l:num.textContent.trim(),w:el.dataset.w||'البيت',i:el.id,o}};});
+// الكلمات: تُلفّ كلمات البيت المخطأ فيه وحده في .ew حتى يُضغط عليها. الكلمة الواحدة قد تتوزع على أكثر من عنصر (كالحروف الحمراء)، فتشترك أجزاؤها في data-w
+function wrap(r){[['.s','s'],['.t','s'],['.a','a']].forEach(([c,p])=>{const el=r.el.querySelector(c);if(!el)return;
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];while(tw.nextNode())ns.push(tw.currentNode);let i=-1,gap=true;
+  ns.forEach(t=>{const f=document.createDocumentFragment();t.data.split(/(\s+)/).forEach(x=>{if(!x)return;if(!x.trim()){gap=true;f.append(x);return;}
+    if(gap){i++;gap=false;}const w=document.createElement('span');w.className='ew';w.dataset.w=p+i;w.textContent=x;f.append(w);});t.replaceWith(f);});});}
+function mark(r,m){r.el.classList.toggle('has-err',!!m);if(m&&!r.el.querySelector('.ew'))wrap(r);r.el.querySelectorAll('.ew').forEach(w=>w.classList.toggle('bad',!!(m&&m[w.dataset.w])));}
+const word=(r,w)=>[...r.el.querySelectorAll('.ew[data-w="'+w+'"]')].map(x=>x.textContent).join('');
+function toggle(r,w){const d=ERR.load(),x=d[slug]&&d[slug][r.k];if(!x)return null;const m=x.m||(x.m={}),on=!m[w];if(on)m[w]=ERR.bare(word(r,w));else delete m[w];if(!Object.keys(m).length)delete x.m;ERR.save(d);return on;}
 function paint(){const m=ERR.load()[slug]||{};rows.forEach(r=>{const n=(m[r.k]||{}).n||0;if(n)r.num.dataset.e=ERR.ar(n);else delete r.num.dataset.e;
+  mark(r,n?(m[r.k].m||{}):null);
   r.num.setAttribute('aria-label',r.snap.w+' '+r.snap.l+'، '+ERR.errs(n)+'. اضغط لإضافة خطأ');});
  const v=ERR.view()[slug],t=ERR.sum(v),y=poem.getBoundingClientRect().top,above=panel.getBoundingClientRect().bottom<0,cnt=panel.querySelector('b');
  cnt.textContent=t?ERR.ar(t):'لا شيء';cnt.classList.toggle('has',!!t);
@@ -397,15 +413,21 @@ box.addEventListener('click',e=>{const a=e.target.closest('.e a');if(!a)return;c
  if(el.hidden){const q=document.getElementById('q');q.value='';q.dispatchEvent(new Event('input'));}
  el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});el.classList.add('found');setTimeout(()=>el.classList.remove('found'),2500);});
 function add(r,by){const d=ERR.load(),m=d[slug]||(d[slug]={}),n=Math.max(0,((m[r.k]||{}).n||0)+by);
- if(n)m[r.k]={...r.snap,n};else delete m[r.k];if(!Object.keys(m).length)delete d[slug];
+ if(n)m[r.k]={...m[r.k],...r.snap,n};else delete m[r.k];if(!Object.keys(m).length)delete d[slug];
  return[n,ERR.save(d)];}
 rows.forEach(r=>{r.num.setAttribute('role','button');r.num.tabIndex=0;
  const hit=e=>{if(document.body.classList.contains('listening'))return;e.preventDefault();e.stopPropagation();const[n,ok]=add(r,1);
-  ERR.toast(r.snap.w+' '+r.snap.l+': '+ERR.errs(n)+(ok?'':' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>add(r,-1));};
+  ERR.toast(r.snap.w+' '+r.snap.l+': '+ERR.errs(n)+(ok?(n===1?'. ولك أن تضغط الكلمة التي أخطأت فيها':''):' (لن يُحفظ: التخزين ممنوع في هذا المتصفح)'),()=>add(r,-1));};
  r.num.addEventListener('click',hit);
+ r.el.addEventListener('click',e=>{const w=e.target.closest('.ew');if(!w||!r.el.classList.contains('has-err')||['reciting','listening','trimming'].some(c=>document.body.classList.contains(c)))return;
+  e.preventDefault();const k=w.dataset.w,on=toggle(r,k);if(on===null)return;ERR.toast((on?'عُلِّمت':'أُزيلت العلامة عن')+' «'+word(r,k)+'» في '+r.snap.w+' '+r.snap.l,()=>toggle(r,k));});
  r.num.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(document.body.classList.contains('listening')){e.preventDefault();r.num.click();}else hit(e);});
  r.num.addEventListener('keyup',e=>{if(e.key===' ')e.preventDefault();});});
-{const d=ERR.load(),m=d[slug];if(m){let ch=false;rows.forEach(r=>{const x=m[r.k];if(x&&Object.keys(r.snap).some(k=>x[k]!==r.snap[k])){Object.assign(x,r.snap);ch=true;}});if(ch)ERR.save(d);}}
+{const d=ERR.load(),m=d[slug];if(m){let ch=false;rows.forEach(r=>{const x=m[r.k];if(x&&Object.keys(r.snap).some(k=>x[k]!==r.snap[k])){Object.assign(x,r.snap);ch=true;}
+  // علامة على كلمة تغيّرت في النص لا يُعرف موضعها الجديد فتُحذف
+  if(x&&x.m){Object.keys(x.m).forEach(k=>{const t=(x[k[0]]||'').split(/\s+/)[+k.slice(1)];if(!t||ERR.bare(t)!==x.m[k]){delete x.m[k];ch=true;}});if(!Object.keys(x.m).length)delete x.m;}});if(ch)ERR.save(d);}}
+// وضع التسميع يعيد بناء كلمات البيت أول مرة، فتُلفّ من جديد
+{const b=document.getElementById('recite');if(b)b.addEventListener('click',paint);}
 paint();ERR.watch(paint);document.addEventListener('verseschange',paint);}
 </script><script>
 {const slug=document.getElementById('ebar').dataset.slug,btn=document.getElementById('trim'),bar=document.getElementById('tbar'),back=document.getElementById('untrim');
