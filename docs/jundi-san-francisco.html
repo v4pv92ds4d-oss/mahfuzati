@@ -210,7 +210,7 @@ body.trimming .gone .dx{border-color:var(--gold);color:var(--gold)}
 <svg class="border" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id="st" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#13294b"/><g fill="none" stroke="#d4a94a" stroke-width="1.2"><rect x="8" y="8" width="14" height="14"/><rect x="8" y="8" width="14" height="14" transform="rotate(45 15 15)"/><circle cx="15" cy="15" r="2.5" fill="#d4a94a"/><path d="M0 15H4M26 15H30"/></g></pattern></defs><rect width="100%" height="30" fill="url(#st)"/><path d="M0 0.75H10000M0 29.25H10000" stroke="#d4a94a" stroke-width="1.5"/></svg>
 </header>
 <main class="wrap">
-<div class="seg" role="group" aria-label="خانة «مؤتمر سان فرانسيسكو»" data-slug="jundi-san-francisco" data-st="done"><button type="button" data-v="done" aria-pressed="true">المحفوظ</button><button type="button" data-v="learning" aria-pressed="false">قيد الحفظ</button><button type="button" data-v="review" aria-pressed="false">المراجعة</button></div>
+<div class="seg" role="group" aria-label="خانة «مؤتمر سان فرانسيسكو»" data-slug="jundi-san-francisco" data-st="done" data-title="مؤتمر سان فرانسيسكو"><button type="button" data-v="done" aria-pressed="true">المحفوظ</button><button type="button" data-v="learning" aria-pressed="false">قيد الحفظ</button><button type="button" data-v="review" aria-pressed="false">المراجعة</button></div>
 <div class="intro"><b>المناسبة:</b> عُقد مؤتمر سان فرانسيسكو بين أبريل ويونيو ١٩٤٥ لوضع ميثاق الأمم المتحدة، وفي أثنائه قصف الفرنسيون دمشق (مايو ١٩٤٥)، فقال علي الجندي هذه القصيدة، ونشرتها مجلة الرسالة في العدد ٦٢٨ (١٦ يوليو ١٩٤٥)، ص٤٢.</div>
 <div class="bar">
 <input id="q" type="search" placeholder="ابحث في الأبيات والشروح (بلا حاجة إلى الحركات)" aria-label="بحث">
@@ -449,6 +449,19 @@ addEventListener('pageshow',e=>{if(e.persisted)paint();});addEventListener('stor
 return{ids:Object.keys(names),get,paint};})();
 </script><script>
 {const g=document.querySelector('.wrap>.seg'),a=document.querySelector('.crumb a');document.addEventListener('statuschange',()=>{a.hash=ST.get(g);});ST.paint();}
+</script><script>
+const OPENED=(()=>{const K='mahfuzati-opened',WEEK=7;let mem={};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(K)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem;}};
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);};
+const mark=s=>{const d=load();if(d[s]===today())return;d[s]=today();mem=d;try{localStorage.setItem(K,JSON.stringify(d));}catch(_){}};
+const age=s=>{const v=load()[s];return Number.isFinite(v)?Math.max(0,today()-v):null;};
+const due=n=>n===null||n>=WEEK;
+const label=n=>n===null?'لم يُسجَّل فتحه بعد':'آخر فتح: '+(n===0?'اليوم':n===1?'أمس':'قبل '+ERR.plural(n,'يوم','يومين','أيام','يومًا','يوم'));
+// التطبيق المثبَّت يبقى مفتوحًا أيامًا، فيُعاد الحساب عند العودة إليه
+const watch=f=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)f();});addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===null)f();});};
+return{mark,age,due,label,watch};})();
+</script><script>
+{const s=document.querySelector('.wrap>.seg').dataset.slug,f=()=>{if(!document.hidden)OPENED.mark(s);};f();document.addEventListener('visibilitychange',f);addEventListener('pageshow',f);}
 </script>
 </body>
 </html>

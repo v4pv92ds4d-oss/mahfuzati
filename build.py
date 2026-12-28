@@ -585,7 +585,51 @@ def status_of(p):
 
 def status_seg(p):
     btns = "".join(f'<button type="button" data-v="{s}" aria-pressed="{str(s == status_of(p)).lower()}">{name}</button>' for s, name, _ in STATUSES)
-    return f'<div class="seg" role="group" aria-label="خانة «{esc(p["title"])}»" data-slug="{p["slug"]}" data-st="{status_of(p)}">{btns}</div>'
+    return f'<div class="seg" role="group" aria-label="خانة «{esc(p["title"])}»" data-slug="{p["slug"]}" data-st="{status_of(p)}" data-title="{esc(p["title"])}">{btns}</div>'
+
+# ورد المراجعة: ما في خانتي المحفوظ والمراجعة ولم تُفتح صفحته منذ سبعة أيام أو أكثر. فتح الصفحة وحده يخرج النص من الورد.
+# يوضع بعد ST_LIB. التخزين في الجهاز وحده: mahfuzati-opened = {slug: يوم آخر فتح}، واليوم رقم متسلسل بالتوقيت المحلي.
+OPEN_LIB = r"""<script>
+const OPENED=(()=>{const K='mahfuzati-opened',WEEK=7;let mem={};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(K)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem;}};
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);};
+const mark=s=>{const d=load();if(d[s]===today())return;d[s]=today();mem=d;try{localStorage.setItem(K,JSON.stringify(d));}catch(_){}};
+const age=s=>{const v=load()[s];return Number.isFinite(v)?Math.max(0,today()-v):null;};
+const due=n=>n===null||n>=WEEK;
+const label=n=>n===null?'لم يُسجَّل فتحه بعد':'آخر فتح: '+(n===0?'اليوم':n===1?'أمس':'قبل '+ERR.plural(n,'يوم','يومين','أيام','يومًا','يوم'));
+// التطبيق المثبَّت يبقى مفتوحًا أيامًا، فيُعاد الحساب عند العودة إليه
+const watch=f=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)f();});addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===null)f();});};
+return{mark,age,due,label,watch};})();
+</script>"""
+
+# في صفحة النص: تسجيل الفتح
+OPEN_PAGE_JS = r"""<script>
+{const s=document.querySelector('.wrap>.seg').dataset.slug,f=()=>{if(!document.hidden)OPENED.mark(s);};f();document.addEventListener('visibilitychange',f);addEventListener('pageshow',f);}
+</script>"""
+
+WIRD_CSS = r"""
+.wird{margin:26px 0 0;background:var(--row);border:1px solid var(--rule);border-top:3px double var(--gold);border-bottom:3px double var(--gold);border-radius:6px;padding:14px 18px}
+.wird h2{font:700 27px/1.4 Amiri,serif;color:var(--gold);margin:0}
+.wird p{color:var(--mut);font-size:15px;line-height:1.8;margin:2px 0 0}
+.wird a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px;padding:9px 0;border-top:1px solid var(--rule);text-decoration:none}
+.wird p+a{margin-top:8px}
+.wird b{font:700 20px/1.6 Amiri,serif}.wird a:hover b{color:var(--gold)}
+.wird small,.card .opened{color:var(--mut);font-size:14.5px}
+.wird small.late,.card .opened.late{color:var(--err)}
+@media print{.wird{display:none}}
+"""
+
+WIRD_JS = r"""<script>
+{const box=document.getElementById('wird'),mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const texts=[...document.querySelectorAll('.cardw .seg')].map(g=>{const o=mk('div','opened');g.parentElement.querySelector('.card').append(o);return{g,o,slug:g.dataset.slug,title:g.dataset.title};});
+function draw(){const er=ERR.view(),mine=texts.filter(t=>ST.get(t.g)!=='learning');
+ texts.forEach(t=>{t.n=OPENED.age(t.slug);t.o.hidden=!mine.includes(t);t.o.textContent=OPENED.label(t.n);t.o.classList.toggle('late',t.n!==null&&OPENED.due(t.n));});
+ // الأطول هجرًا أولًا، ثم الأكثر أخطاءً
+ const due=mine.filter(t=>OPENED.due(t.n)).sort((a,b)=>(b.n??1e9)-(a.n??1e9)||ERR.sum(er[b.slug])-ERR.sum(er[a.slug]));
+ box.replaceChildren(mk('h2','','ورد المراجعة'),mk('p','',!mine.length?'انقل ما حفظتَه إلى خانة «المحفوظ»، فيظهر هنا إذا مرّ أسبوع ولم تفتحه.':due.length?'محفوظات لم تفتحها منذ أسبوع. افتح النص لتراجعه فيخرج من الورد.':'فتحتَ محفوظاتك كلها خلال الأسبوع.'));
+ due.forEach(t=>{const a=mk('a');a.href=t.slug+'.html';a.append(mk('b','',t.title),mk('small',t.n===null?'':'late',OPENED.label(t.n)));box.append(a);});}
+draw();document.addEventListener('statuschange',draw);OPENED.watch(draw);}
+</script>"""
 
 ST_CSS = r"""
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--bg)}
@@ -687,7 +731,7 @@ def poem_page(p, site):
             + RECITE_PANEL.format(pages=f'https://v4pv92ds4d-oss.github.io/mahfuzati/{p["slug"]}.html') + '\n' + DEL_BAR + err_bar(p)
             + f'<div class="poem">\n' + "\n".join(rows) + '\n</div>\n'
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
-    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS + ajs + ERR_LIB + ERR_LIST + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS, RECITE_CSS + (AUDIO_CSS if ajs else "") + ERR_CSS + ERR_LIST_CSS + DEL_CSS + ST_CSS)
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة قصيدة «{p["title"]}» لـ{p.get("poet","")}: الأبيات متوالية بصدرها وعجزها، وفي آخر كل بيت علامة ▾ تكشف شرحه تحته. فيها بحث في الأبيات والشروح وزرّا فتح الشروح كلها وطيّها، بطابع مخطوطة مذهّبة لازوردية.', header, main, RECITE_JS + ajs + ERR_LIB + ERR_LIST + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS + OPEN_LIB + OPEN_PAGE_JS, RECITE_CSS + (AUDIO_CSS if ajs else "") + ERR_CSS + ERR_LIST_CSS + DEL_CSS + ST_CSS)
 
 def story_page(p, site):
     header = (f'<p class="crumb"><a href="index.html#{status_of(p)}">← {esc(site["title"])}</a></p>\n'
@@ -722,7 +766,7 @@ def story_page(p, site):
             '<button id="openAll" type="button">افتح الشروح كلها</button>\n<button id="closeAll" type="button">اطوِ الشروح كلها</button>\n' + DEL_BTN +
             f'<span class="count" id="count" data-unit="{p.get("unit","جمل")}"></span>\n</div>\n' + DEL_BAR + err_bar(p, "البيت أو الجملة") + "\n".join(out)
             + (f'<p class="foot">{p["foot"]}</p>' if p.get("foot") else ""))
-    return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main, ERR_LIB + ERR_LIST + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS, ERR_CSS + ERR_LIST_CSS + DEL_CSS + ST_CSS)
+    return page(f'{p["title"]} · {site["title"]}', f'صفحة «{p["title"]}»: القصة، ثم الوصف في جمل تحت كل منها علامة ▾ لشرح غريبها، ثم الأبيات، بطابع مخطوطة مذهّبة لازوردية.', header, main, ERR_LIB + ERR_LIST + ERR_JS + DEL_JS + ST_LIB + ST_PAGE_JS + OPEN_LIB + OPEN_PAGE_JS, ERR_CSS + ERR_LIST_CSS + DEL_CSS + ST_CSS)
 
 def index_page(poems, site):
     header = f'<h1>{esc(site["title"])}</h1>\n<p>{esc(site["tagline"])}</p>'
@@ -740,7 +784,7 @@ def index_page(poems, site):
                     f'<div class="info">{meta_line({**p,"poet":None})}</div>')
         return (f'<div class="cardw"><a class="card" href="{p["slug"]}.html">{body}{note}</a>{status_seg(p)}</div>')
     cards = "\n".join(card(p) for p in poems)
-    main = ('<nav class="choose" id="choose">'
+    main = ('<section class="wird" id="wird" aria-label="ورد المراجعة"></section>\n<nav class="choose" id="choose">'
             + "".join(f'<a class="door" href="#{s}"><span class="dt">{name}</span><span class="dn" id="c-{s}"></span><span class="dd">{dd}</span></a>' for s, name, dd in STATUSES) +
             '<a class="door" href="#errors"><span class="dt">أخطاء التسميع</span><span class="dn" id="c-err"></span><span class="dd">الأبيات التي أخطأت فيها وعدد المرات</span></a>'
             '</nav>\n'
@@ -756,7 +800,7 @@ def index_page(poems, site):
             '<div id="pool" hidden>' + cards + '</div>'
             '<div class="inst" id="inst" hidden><span class="it"></span>'
             '<button type="button" class="ib" hidden>ثبّت التطبيق</button><button type="button" class="ix" aria-label="إغلاق">×</button></div>')
-    return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات في ثلاث خانات، المحفوظ وقيد الحفظ والمراجعة، يُنقل النص بينها بضغطة، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main, ERR_LIB + ST_LIB + INDEX_JS + ERR_LIST + INDEX_ERR_JS, ERR_CSS + ERR_LIST_CSS + ST_CSS + INDEX_CSS)
+    return page(site["title"], "موقع محفوظات أدبية عربية: فهرس بطاقات في ثلاث خانات، المحفوظ وقيد الحفظ والمراجعة، يُنقل النص بينها بضغطة، مع بحث بالعنوان أو الشاعر، وكل بطاقة تفتح صفحة النص بأبياته وشرح كل بيت مطويًّا تحته. طابع مخطوطة مذهّبة بلون لازوردي وذهبي.", header, main, ERR_LIB + ST_LIB + OPEN_LIB + INDEX_JS + ERR_LIST + INDEX_ERR_JS + WIRD_JS, ERR_CSS + ERR_LIST_CSS + ST_CSS + INDEX_CSS + WIRD_CSS)
 
 INDEX_CSS = r"""
 .inst{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--lap);color:#f4ead2;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;font-size:15px;box-shadow:0 6px 24px #0005;max-width:620px;margin:0 auto}
@@ -801,7 +845,7 @@ const N=s=>s.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,
 function filter(){const c=cur();if(!c)return;const box=document.getElementById(c),t=N(q.value.trim());let n=0,all=box.children.length;
  [...box.children].forEach(w=>{const ok=!t||N(w.querySelector('.card').textContent).includes(t);w.hidden=!ok;if(ok)n++;});
  count.textContent=n===all?ar(all)+' صفحة':ar(n)+' من '+ar(all);}
-function route(){const c=cur();choose.hidden=!!c;view.hidden=!c;
+function route(){const c=cur();choose.hidden=document.getElementById('wird').hidden=!!c;view.hidden=!c;
  ST.ids.forEach(id=>{document.getElementById(id).hidden=id!==c;});
  document.querySelectorAll('.tab').forEach(a=>a.classList.toggle('on',a.dataset.t===c));
  if(c){q.value='';filter();}window.scrollTo(0,0);}
