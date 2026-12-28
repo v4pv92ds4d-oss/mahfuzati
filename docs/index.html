@@ -115,11 +115,39 @@ html.app body{overscroll-behavior-y:none}
 [data-k] .num:active{background:color-mix(in srgb,var(--err) 22%,transparent)}
 [data-k] .num:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .num[data-e]::before{content:attr(data-e);box-sizing:border-box;position:absolute;top:-9px;inset-inline-start:-9px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--err);color:#fff;font:700 13px/18px Amiri,serif;text-align:center}
-.ebar{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 10px;color:var(--mut);font-size:15px}
-.ebar a{color:var(--gold);font-weight:600;white-space:nowrap}
+.ebar{margin:0 0 6px;color:var(--mut);font-size:15px}
 .toast{position:fixed;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;background:var(--lap);color:#f4ead2;border:1px solid var(--gold);border-radius:10px;padding:8px 16px;font-size:15.5px;box-shadow:0 6px 24px #0005}
 .toast button{font:700 15px "Noto Naskh Arabic",serif;background:none;border:0;color:#f1d58e;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 6px}
-@media print{.ebar,.toast,.num[data-e]::before{display:none}}
+@media print{.ebar,.epanel,.toast,.num[data-e]::before{display:none}}
+
+.ebox{border-top:3px double var(--gold);border-bottom:3px double var(--gold);background:var(--row);padding:4px 0}
+.ez{font:600 14px "Noto Naskh Arabic",serif;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:4px;background:none;color:var(--mut);cursor:pointer}
+.epanel,.epoem{border:1px solid var(--rule);border-radius:6px;background:var(--row);margin:0 0 12px}
+:is(.epanel,.epoem)>summary{list-style:none;display:flex;align-items:center;gap:4px 12px;min-height:46px;padding:6px 14px;cursor:pointer;font-weight:600}
+:is(.epanel,.epoem)>summary::-webkit-details-marker{display:none}
+:is(.epanel,.epoem)>summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+:is(.epanel,.epoem)>summary .mk{margin-inline-start:auto;flex:none;font-style:normal}
+:is(.epanel,.epoem)[open]>summary .mk{transform:rotate(180deg)}
+.epanel>summary b{color:var(--mut);font-weight:400}
+.epanel>summary b.has{min-width:26px;height:24px;padding:0 7px;border-radius:12px;background:var(--err);color:#fff;font:700 16px/24px Amiri,serif;text-align:center}
+:is(.epanel,.epoem) .ebox{border-bottom:1px solid var(--rule)}
+.epanel .empty{padding:0 14px 10px;margin:0;text-align:start}
+.eend{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px}
+.eend a{color:var(--gold);font-weight:600}
+body:is(.reciting,.trimming) .epanel{display:none}
+:is(.b,.v).found{box-shadow:inset 0 0 0 2px var(--gold)}
+.e{display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:0 18px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--rule)}
+.e:last-child{border-bottom:0}
+.e a{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:center;text-decoration:none;font:400 21px/1.9 Amiri,serif}
+.e a.t{grid-template-columns:38px minmax(0,1fr)}
+.e .a{text-align:end}
+.ec{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ec b{min-width:26px;height:24px;padding:0 6px;border-radius:12px;background:var(--err);color:#fff;font:700 16px/24px Amiri,serif;text-align:center}
+.ec button{position:relative;width:28px;height:24px;border:1px solid var(--rule);border-radius:4px;background:none;color:var(--ink);font:700 17px/1 Amiri,serif;padding:0;cursor:pointer}
+.ec button::after{content:"";position:absolute;inset:-4px -10px -10px}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+@media(max-width:700px){.e{gap:0 10px;padding:8px;grid-template-columns:minmax(0,1fr) 26px}.e a,.e a.t{grid-template-columns:30px minmax(0,1fr);gap:0 10px;font-size:19px}
+ .e .s{grid-column:2;grid-row:1}.e .a{grid-column:2;grid-row:2}.e .num{grid-column:1;grid-row:1}}
 
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--bg)}
 .seg button{font:600 15px "Noto Naskh Arabic",serif;min-height:44px;padding:0 6px;border:0;border-inline-start:1px solid var(--rule);background:none;color:var(--mut);cursor:pointer;white-space:nowrap;touch-action:manipulation}
@@ -150,6 +178,11 @@ html.app body{overscroll-behavior-y:none}
 .tabs a{text-decoration:none;font:600 16px "Noto Naskh Arabic",serif;padding:6px 14px;border-radius:4px;border:1px solid var(--rule);color:var(--ink)}
 .tabs a.on{background:var(--lap);color:#f3e7c4;border-color:var(--lap)}
 .tabs .back{border:0;color:var(--gold);padding-inline:0;margin-inline-end:auto}
+.allerr{margin:0 0 50px;scroll-margin-top:12px}
+.allerr h2{font:700 27px/1.4 Amiri,serif;color:var(--gold);margin:0}
+.allerr>p{color:var(--mut);font-size:15px;margin:0 0 12px}.allerr>p a{color:var(--gold);font-weight:600}
+.epoem>summary{flex-wrap:nowrap}.epoem>summary>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.epoem>summary b{font:700 20px/1.6 Amiri,serif}.epoem>summary small{color:var(--mut);font-size:14.5px;font-weight:400}
 @media(max-width:700px){.choose{gap:12px;margin-top:20px}.door{padding:24px 8px;text-align:center}.door .dt{font-size:27px}.door .dn{font-size:19px}.door .dd{font-size:14px}
  .tabs{gap:8px}.tabs .back{flex:0 0 100%}.tabs .tab{flex:1;padding:8px 2px;text-align:center;font-size:15px;white-space:nowrap}}
 
@@ -172,7 +205,8 @@ html.app body{overscroll-behavior-y:none}
 </header>
 <main class="wrap">
 <section class="wird" id="wird" aria-label="ورد المراجعة"></section>
-<nav class="choose" id="choose"><a class="door" href="#done"><span class="dt">المحفوظ</span><span class="dn" id="c-done"></span><span class="dd">ما أتممتُ حفظه</span></a><a class="door" href="#learning"><span class="dt">قيد الحفظ</span><span class="dn" id="c-learning"></span><span class="dd">ما أحفظه الآن أو في الخطة</span></a><a class="door" href="#review"><span class="dt">المراجعة</span><span class="dn" id="c-review"></span><span class="dd">ما حفظتُه ويحتاج إلى مراجعة</span></a><a class="door" href="errors.html"><span class="dt">أخطاء التسميع</span><span class="dn" id="c-err"></span><span class="dd">الأبيات التي أخطأت فيها وعدد المرات</span></a></nav>
+<nav class="choose" id="choose"><a class="door" href="#done"><span class="dt">المحفوظ</span><span class="dn" id="c-done"></span><span class="dd">ما أتممتُ حفظه</span></a><a class="door" href="#learning"><span class="dt">قيد الحفظ</span><span class="dn" id="c-learning"></span><span class="dd">ما أحفظه الآن أو في الخطة</span></a><a class="door" href="#review"><span class="dt">المراجعة</span><span class="dn" id="c-review"></span><span class="dd">ما حفظتُه ويحتاج إلى مراجعة</span></a><a class="door" href="#errors"><span class="dt">أخطاء التسميع</span><span class="dn" id="c-err"></span><span class="dd">الأبيات التي أخطأت فيها وعدد المرات</span></a></nav>
+<section class="allerr" id="errors" aria-label="أخطاء التسميع في القصائد كلها"></section>
 <div class="view" id="view" hidden><div class="tabs"><a href="#" class="back">← الصفحة الرئيسة</a><a href="#done" class="tab" data-t="done">المحفوظ <span id="n-done"></span></a><a href="#learning" class="tab" data-t="learning">قيد الحفظ <span id="n-learning"></span></a><a href="#review" class="tab" data-t="review">المراجعة <span id="n-review"></span></a></div><div class="bar"><input id="q" type="search" placeholder="ابحث عن قصيدة أو شاعر أو قصة" aria-label="بحث"><span class="count" id="count" data-unit="صفحة"></span></div>
 <div class="cards" id="done"></div><div class="cards" id="learning"></div><div class="cards" id="review"></div><p class="foot">لنقل نص إلى خانة أخرى اضغط اسمها أسفل بطاقته أو في أعلى صفحته، فيُحفظ النقل في هذا الجهاز وحده. ولتثبيت النقل لكل من يفتح الموقع قل لي في المحادثة: «انقل كذا إلى المحفوظ».</p></div><div id="pool" hidden><div class="cardw"><a class="card" href="antara.html"><h2>معلّقة عنترة بن شدّاد</h2><div class="who">عنترة بن شدّاد العبسي</div><div class="first">هل غادرَ الشُّعراءُ مِن مُّتردَّمِ؟ … أمْ هل عرفتَ الدَّارَ بَعْد توهُّمِ؟</div><div class="info">جاهلي · بحر الكامل · قافية الميم · ٧٧ بيتًا وزيادات ٥</div></a><div class="seg" role="group" aria-label="خانة «معلّقة عنترة بن شدّاد»" data-slug="antara" data-st="done" data-title="معلّقة عنترة بن شدّاد"><button type="button" data-v="done" aria-pressed="true">المحفوظ</button><button type="button" data-v="learning" aria-pressed="false">قيد الحفظ</button><button type="button" data-v="review" aria-pressed="false">المراجعة</button></div></div>
 <div class="cardw"><a class="card" href="abu-dhuayb.html"><h2>عينية أبي ذؤيب الهذلي</h2><div class="who">أبو ذؤيب الهذلي</div><div class="first">أَمِنَ المَنونِ وَرَيبِها تَتَوَجَّعُ … وَالدَّهرُ لَيسَ بِمُعتِبٍ مَن يَجزَعُ</div><div class="info">مخضرم · بحر الكامل · قافية العين · ٦٩ بيتًا</div></a><div class="seg" role="group" aria-label="خانة «عينية أبي ذؤيب الهذلي»" data-slug="abu-dhuayb" data-st="done" data-title="عينية أبي ذؤيب الهذلي"><button type="button" data-v="done" aria-pressed="true">المحفوظ</button><button type="button" data-v="learning" aria-pressed="false">قيد الحفظ</button><button type="button" data-v="review" aria-pressed="false">المراجعة</button></div></div>
@@ -226,7 +260,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 const ERR=(()=>{const K='mahfuzati-errors',ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 let mem={};
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(K)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return mem;}};
-const save=d=>{mem=d;try{localStorage.setItem(K,JSON.stringify(d));return true;}catch(_){return false;}};
+const save=d=>{mem=d;let ok=true;try{localStorage.setItem(K,JSON.stringify(d));}catch(_){ok=false;}document.dispatchEvent(new Event('errorschange'));return ok;};
 // الأبيات المحذوفة من العرض: {slug: {مفتاح البيت: 1}}. view = الأخطاء بلا أبيات محذوفة، وأعدادها باقية في المخزن حتى تُسترجع
 const KD='mahfuzati-hidden';let memD={};
 const gone=()=>{try{const v=JSON.parse(localStorage.getItem(KD)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return memD;}};
@@ -240,7 +274,7 @@ function toast(text,undo){if(!box){box=document.createElement('div');box.classNa
  box.textContent='';const t=document.createElement('span');t.textContent=text;box.append(t);
  if(undo){const b=document.createElement('button');b.type='button';b.textContent='تراجع';b.onclick=()=>{box.hidden=true;undo();};box.append(b);}
  box.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{box.hidden=true;},6000);}
-const watch=f=>{addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KD||e.key===null)f();});};
+const watch=f=>{document.addEventListener('errorschange',f);addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',e=>{if(e.key===K||e.key===KD||e.key===null)f();});};
 return{ar,load,save,gone,saveGone,view,errs,sum,plural,toast,watch,all:d=>Object.values(d).reduce((t,o)=>t+sum(o),0)};})();
 </script><script>
 const ST=(()=>{const K='mahfuzati-status',names={"done": "المحفوظ", "learning": "قيد الحفظ", "review": "المراجعة"};let mem={};
@@ -294,7 +328,30 @@ if(box&&!sa&&!seen&&location.protocol==='https:'){const t=box.querySelector('.it
   b.onclick=async()=>{e.prompt();try{await e.userChoice;}catch(_){}box.hidden=true;};});
  addEventListener('appinstalled',()=>{box.hidden=true;});}}
 </script><script>
-{const f=()=>{document.getElementById('c-err').textContent=ERR.errs(ERR.all(ERR.view()));};f();ERR.watch(f);}
+const ELIST=(()=>{const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const verses=(n,w)=>w==='الجملة'?ERR.plural(n,'جملة واحدة','جملتين','جمل','جملةً','جملة'):ERR.plural(n,'بيت واحد','بيتين','أبيات','بيتًا','بيت');
+function change(text,f){const before=JSON.stringify(ERR.load()),d=ERR.load();f(d);ERR.save(d);ERR.toast(text,()=>{ERR.save(JSON.parse(before));});}
+const info=o=>{const rs=Object.values(o),ws=new Set(rs.map(r=>r.w));return ERR.errs(ERR.sum(o))+' في '+(ws.size>1?ERR.ar(rs.length)+' من الأبيات والجمل':verses(rs.length,rs[0].w));};
+function zero(s,o,name){const z=mk('button','ez','صفّر العدّاد');z.type='button';z.onclick=()=>change('صُفّر عدّاد «'+name+'»',m=>{Object.keys(o).forEach(k=>{delete m[s][k];});if(!Object.keys(m[s]).length)delete m[s];});return z;}
+function rows(s,o,byN,page){const box=mk('div','ebox');
+ Object.entries(o).sort((x,y)=>(byN?y[1].n-x[1].n:0)||x[1].o-y[1].o).forEach(([k,r])=>{const e=mk('div','e'),a=mk('a',r.a?'':'t');a.href=page+'#'+r.i;a.append(mk('span','num',r.l),mk('span','s',r.s));if(r.a)a.append(mk('span','a',r.a));
+  const c=mk('div','ec'),n=mk('b','',ERR.ar(r.n));n.title=ERR.errs(r.n);const b=mk('button','','−');b.type='button';b.setAttribute('aria-label','أنقص خطأً من '+r.w+' '+r.l);
+  b.onclick=()=>change(r.w+' '+r.l+': '+ERR.errs(r.n-1),m=>{const x=m[s]&&m[s][k];if(!x)return;if(--x.n<1)delete m[s][k];if(!Object.keys(m[s]).length)delete m[s];});
+  c.append(n,b);e.append(a,c);box.append(e);});return box;}
+return{mk,info,zero,rows};})();
+</script><script>
+{const box=document.getElementById('errors'),mk=ELIST.mk,open=new Set(),view=document.getElementById('view');
+const names=Object.fromEntries([...document.querySelectorAll('.cardw')].map(w=>[w.querySelector('.seg').dataset.slug,w.querySelector('h2').firstChild.textContent.trim()]));
+function draw(){const d=ERR.view(),slugs=Object.keys(d).filter(s=>names[s]&&ERR.sum(d[s])).sort((a,b)=>ERR.sum(d[b])-ERR.sum(d[a])),t=slugs.reduce((n,s)=>n+ERR.sum(d[s]),0);
+ document.getElementById('c-err').textContent=ERR.errs(t);
+ const p=mk('p','',t?ERR.errs(t)+' في القصائد كلها. ':'لا أخطاء مسجّلة. افتح قصيدة واضغط رقم البيت كلما أخطأت في تسميعه.');
+ if(t){const l=mk('a','','اعرضها كلها في صفحة واحدة');l.href='errors.html';p.append(l);}
+ box.replaceChildren(mk('h2','','أخطاء التسميع'),p);
+ slugs.forEach(s=>{const e=mk('details','epoem'),h=mk('summary'),x=mk('span'),k=mk('i','mk','▾'),f=mk('div','eend'),l=mk('a','','افتح القصيدة');k.setAttribute('aria-hidden','true');l.href=s+'.html';
+  x.append(mk('b','',names[s]),mk('small','',ELIST.info(d[s])));h.append(x,k);f.append(ELIST.zero(s,d[s],names[s]),l);e.append(h,ELIST.rows(s,d[s],true,s+'.html'),f);
+  e.open=open.has(s);e.addEventListener('toggle',()=>{if(e.open)open.add(s);else open.delete(s);});box.append(e);});}
+const route=()=>{box.hidden=!view.hidden;if(location.hash==='#errors')box.scrollIntoView();};
+draw();ERR.watch(draw);route();addEventListener('hashchange',route);}
 </script><script>
 {const box=document.getElementById('wird'),mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const texts=[...document.querySelectorAll('.cardw .seg')].map(g=>{const o=mk('div','opened');g.parentElement.querySelector('.card').append(o);return{g,o,slug:g.dataset.slug,title:g.dataset.title};});
